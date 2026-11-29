@@ -1,135 +1,615 @@
+
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=20mm,top=18mm,bottom=19mm]{geometry}
-\usepackage{graphicx,booktabs,xcolor,hyperref}
+\usepackage[margin=20mm,top=19mm,bottom=18mm]{geometry}
+\usepackage{fontspec,graphicx,booktabs,xcolor,hyperref,array,longtable,needspace,xurl}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
 \definecolor{ink}{HTML}{172C3C}
 \definecolor{accent}{HTML}{26687A}
 \definecolor{ruleblue}{HTML}{D5E2E6}
-\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
-  pdftitle={CS 464 Progress Report -- ZooLake Plankton Classification}}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={CS 464 Progress Report -- ZooLake Plankton Classification}}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt}
-\setlength{\abovecaptionskip}{3pt}
-\setlength{\belowcaptionskip}{1pt}
-\renewcommand{\arraystretch}{1.14}
-\newcommand{\masthead}[1]{%
-  {\small\sffamily\bfseries\color{accent} BILKENT UNIVERSITY \enspace / \enspace CS 464 MACHINE LEARNING}
-  \hfill{\small\sffamily\color{accent} #1}\par
-  \noindent{\color{ruleblue}\rule{\linewidth}{0.7pt}}\vspace{4pt}\par}
-\newcommand{\sectiontitle}[1]{\vspace{4pt}{\large\sffamily\bfseries\color{ink}#1}\par}
-\newcommand{\subheading}[1]{{\sffamily\bfseries\color{accent}#1}\par}
-\newcommand{\figureline}[2]{{\small\sffamily\textbf{Figure #1.} #2}\par}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{3pt}
+\renewcommand{\arraystretch}{1.12}
 \raggedbottom
-
+\setlength{\emergencystretch}{2em}
+\newcommand{\sectionline}[1]{\Needspace{5\baselineskip}\par\vspace{3pt}{\large\sffamily\bfseries #1}\par}
+\newcommand{\subline}[1]{\Needspace{4\baselineskip}\par\vspace{1pt}{\sffamily\bfseries\color{accent}#1}\par}
+\newcommand{\captionline}[1]{{\small\sffamily #1}\par}
 \begin{document}
 \color{ink}
-\masthead{PROJECT PROGRESS REPORT}
-\vspace{4mm}
-{\huge\bfseries\raggedright Sample-Efficient and Rotation-Robust\\
-Plankton Image Classification on ZooLake\par}
-\vspace{2mm}
-{\small\sffamily
-\begin{tabular}{@{}l@{\quad}r@{\hspace{10mm}}l@{\quad}r@{}}
-Kerem Emre Bayrak & 22303713 & Deniz Can Yoldaş & 22303392 \\
-Mehmet Mert Suci & 22303444 & Osman Kaan Kasap & 21902345
-\end{tabular}\hfill 20 November 2026\par}
-\vspace{2mm}
 
-\sectiontitle{1 \quad Introduction}
-Plankton can appear at many orientations in a microscope image, and rare categories may have only a handful of labels. We study how much labeled data a classifier needs and whether training on rotations and reflections improves performance. ZooLake is the current dataset following reported TA feedback on the submitted Galaxy10 DECaLS proposal. Whether the final deliverable should also include a Galaxy10 comparison remains open.
 
-The first milestone establishes a reproducible split and a CPU baseline. We use macro-F1 as the primary metric so that every label has equal weight. We also report accuracy and the mean F1 of the least represented training classes.
+{\small\sffamily\bfseries\color{accent} BILKENT UNIVERSITY \enspace / \enspace CS 464 MACHINE LEARNING}\hfill{\small\sffamily\color{accent} PROJECT PROGRESS REPORT}\par{\color{ruleblue}\rule{\linewidth}{0.7pt}}\par\vspace{4mm}
 
-\sectiontitle{2 \quad Dataset}
-\subheading{2.1 \quad Dataset analysis}
-ZooLake consists of dark-background regions of interest extracted from lower-magnification images of Lake Greifensee, Switzerland, captured by the Dual Scripps Plankton Camera~\cite{zoolake}. The 35 labels include zooplankton taxa, colonial phytoplankton, and categories such as debris, skins, and unknown objects. The Eawag release provides one image directory per label, feature sidecars and provider fold lists~\cite{archive}.
+{\huge\bfseries Sample-Efficient and Rotation-Robust\\ Plankton Image Classification on ZooLake\par}\vspace{1mm}
 
-All 17,943 files decoded as RGB JPEGs. The alphabetical folder order matched the 35-entry provider class array. Width ranged from 16 to 2,832 pixels (median 72) and height from 20 to 2,176 pixels (median 76). The most frequent label, \textit{dinobryon}, has 3,321 images, while \textit{chaoborus} has 10, a ratio of 332 to 1. Three exact pixel-duplicate pairs had conflicting labels.
+{\small\sffamily\begin{tabular}{@{}l@{\quad}r@{\hspace{10mm}}l@{\quad}r@{}}Kerem Emre Bayrak & 22303713 & Deniz Can Yoldaş & 22303392\\Mehmet Mert Suci & 22303444 & Osman Kaan Kasap & 21902345\end{tabular}\hfill 29 November 2026\par}\vspace{1mm}
 
-\begin{center}
-\includegraphics[width=\linewidth]{class_distribution.pdf}
-\end{center}
-\figureline{1}{Class sizes in the downloaded archive, before quarantine. A logarithmic count axis makes rare classes visible.}
+\sectionline{1 Introduction}
 
-\newpage
-\masthead{DATA AND METHODS}
-\sectiontitle{2 \quad Dataset \textnormal{\small (continued)}}
-\subheading{2.2 \quad Dataset preprocessing}
-The provider lists repeated two image paths across folds. Even after quarantining both files in each conflicting duplicate pair, 1,487 capture-block components crossed the provider boundaries. We generated a new grouped split using seed 464. Grouping by UTC day, hour, or ten-minute block could place \texttt{maybe\_cyano} in at most two folds. Five-minute grouping left only 11 examples in its smallest block. Three-minute UTC blocks gave it supports of 975, 225, and 164 and allowed all 35 labels to appear in each fold. Capture times were read from the original ROI filenames~\cite{eyring}.
+Lakes are now monitored with underwater cameras that photograph plankton continuously, and the resulting stream of images is far too large to label by hand. An automatic classifier for these images has to cope with two properties of the data. First, a few taxa make up most of the images while many others appear only a handful of times. Second, an organism floating in front of the camera can face any direction, so the same species shows up at arbitrary orientations.
 
-\begin{center}
-\small
-\begin{tabular}{@{}lrrr@{}}
+Our project studies both properties on the ZooLake dataset [1]. We ask three questions. (i) How does classification quality change as the amount of labeled training data grows from 10\% to 100\% of the training fold? (ii) Does building rotation invariance into the pipeline help, either by training on rotated and reflected copies (D4 augmentation) or by averaging predictions over the eight rotated and reflected views of a test image (test-time averaging)? (iii) How do handcrafted features with classical classifiers compare with convolutional networks trained from scratch and with an ImageNet-pretrained network?
+
+The proposal targeted Galaxy10 DECaLS. Following the TA’s feedback that this dataset overlapped with another group, we moved to ZooLake. The TA also pointed out that the classes are imbalanced, so macro-F1 is our primary metric: it averages the per-class F1 scores and therefore gives every class the same weight regardless of its size. We also report accuracy and a minority macro-F1, the macro-F1 over the nine classes with the fewest training images.
+
+We also ask whether training-time class weighting improves the nine rarest labels and how its effect changes with D4 augmentation. We evaluate a deeper CNN trained from scratch and a transfer-learning pilot using EfficientNetV2-S, the successor family to EfficientNet [13].
+
+\sectionline{2 Dataset}
+
+\subline{2.1 Dataset analysis}
+
+ZooLake contains regions of interest cropped from images of Lake Greifensee, Switzerland, taken by the Dual Scripps Plankton Camera [1]. Each image shows a single object on a dark background. The Eawag release [2] stores one folder per class, together with the provider’s own train/validation/test lists. It has 17,943 RGB JPEG images in 35 classes. Most classes are zooplankton taxa (for example cyclops, daphnia, keratella\_cochlearis), some are colonial phytoplankton (dinobryon, asterionella), and a few are incidental or catch-all classes such as dirt, fish, unknown and unknown\_plankton.
+
+All files decoded without errors. Image sizes vary widely because each crop fits its object: width ranges from 16 to 2,832 pixels (median 72) and height from 20 to 2,176 pixels (median 76). The class balance is extreme (Figure 1). The largest class, dinobryon, has 3,321 images and the smallest, chaoborus, has 10, a ratio of about 332 to 1. We also found three pairs of pixel-identical images that carry different labels.
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=470pt]{progress_figures/original-figure-1.png}
+\par\raggedright\captionline{\textbf{Figure 1.} Number of images per class in the full release, on a logarithmic axis.}
+\end{minipage}\par
+
+The imbalance is stronger in the frozen training fold. Dinobryon accounts for 2,257 of 12,556 images (18.0\%), compared with 5 for chaoborus, a ratio of 451.4 to 1. The five largest training classes hold 5,983 images (47.6\%). The median class has 187 training images, and 11 classes have fewer than 100. Dinobryon is 22.1\% of validation and 17.4\% of test, so even a majority-only classifier has substantial validation accuracy.
+
+The minority cohort comprises chaoborus, diatom\_chain, hydra, copepod\_skins, daphnia\_skins, unknown\_plankton, bosmina, polyarthra and keratella\_cochlearis. These nine labels account for 311 training images (2.48\%), 76 validation images (2.83\%) and 79 test images (2.94\%). Validation contains just one hydra, three chaoborus and four diatom\_chain images. A handful of errors can move minority macro-F1 appreciably. Appendix A gives all 35 labels and their counts.
+
+The release includes one metadata sidecar per label and the provider’s class array. The models use the RGB crops. File paths and capture times are used to verify labels and split membership. The reference release and image figures use the Eawag data credited in [1] and [2].
+
+\subline{2.2 Dataset preprocessing}
+
+\textbf{Split.} The camera often photographs the same organism several times within seconds, which produces near-identical crops. If such crops land on both sides of a split, the test score rewards memorisation. The provider’s lists have this problem: they repeat two image paths across folds, and even after removing the six conflicting duplicates, 1,487 groups of linked images cross the provider’s fold boundaries. We therefore built our own split. Capture times were read from the file names [3], and all images taken within the same three-minute UTC window form one group that is assigned to a single fold. The assignment was solved as a small integer program (SciPy’s MILP solver) that keeps class proportions close to 70/15/15. We tried day, hour, ten-minute and five-minute windows first. Day, hour and ten-minute windows could place maybe\_cyano in at most two folds. The five-minute grouping left only 11 images of that class in its smallest block. Three-minute windows gave adequate support for placing all 35 classes in all folds. Table 1 summarises the result. The six conflicting duplicates are excluded, leaving 17,937 images.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{108.96pt}>{\raggedright\arraybackslash}p{81.72pt}>{\raggedright\arraybackslash}p{145.28pt}>{\raggedright\arraybackslash}p{118.04pt}@{}}
 \toprule
-Partition & Images & Capture blocks & Smallest class \\
+\textbf{Fold} & \textbf{Images} & \textbf{Three-minute groups} & \textbf{Smallest class} \\
 \midrule
+\endfirsthead
+\toprule
+\textbf{Fold} & \textbf{Images} & \textbf{Three-minute groups} & \textbf{Smallest class} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
 Train & 12,556 & 4,964 & 5 \\
 Validation & 2,690 & 572 & 1 \\
-Final test & 2,691 & 626 & 2 \\
-\bottomrule
-\end{tabular}
-\end{center}
+Test & 2,691 & 626 & 2 \\
+\end{longtable}}
 
-The 17,937 retained images give an approximately stratified 70/15/15 split. Exact decoded duplicates, frames, and three-minute blocks stay within a single fold. Longer acquisition sessions and visually similar crops can still span folds. For example, a large \textit{asterionella} block also skewed its validation support to 48 out of 1,054 retained images.
+\captionline{\textbf{Table 1.} The capture-grouped split used for the main experiments.}
 
-Oversized crops were shrunk to fit a $128 \times 128$ canvas, preserving aspect ratio. Black padding centered the crop. Feature extraction was fixed, and standardization parameters were fitted on training images only. The run used one view per image throughout.
+The group-to-fold assignment is frozen in a file (folds.csv) in the repository, so every team member loads exactly the same split instead of re-running the solver. We checked this on three machines: the image sets produced on macOS and Windows have the same membership hash, and the 2,690 validation file names in the scratch CNN runs match those of the classical runs one to one. Longer capture sessions can still cross a three-minute boundary. A separate visual screen found no near-duplicates between folds at its strict threshold.
 
-\sectiontitle{3 \quad Coding environment}
-We used Python 3.13.3, Pillow 11.2.1, NumPy 2.2.5, SciPy 1.17.0, scikit-learn 1.8.0, and Matplotlib 3.10.1. The baseline ran on an Apple M2 Pro with 10 CPU cores and 32 GB of unified memory. PyTorch 2.10.0 and torchvision 0.25.0 support the CNN experiments. Metal was verified in a native process. The project CLI saves audit and split manifests, configuration, a fitted model, and validation predictions.
+\textbf{Training budgets.} For the learning curves we draw nested subsets of 10, 25, 50 and 100\% of the training fold (1,256 / 3,139 / 6,278 / 12,556 images) for each of the seeds 464, 465 and 466. Proportional sampling would give chaoborus half an image at 10\%, so one image per class is reserved before the rest of the budget is filled.
 
-\sectiontitle{4 \quad Details of the trained model}
-The trained baseline was L2-regularized multinomial logistic regression. Each image produced 104 features from a coarse grayscale grid, foreground color histograms and moments, simple foreground geometry, and horizontal and vertical edge statistics. The model learns one linear score per class and converts the scores to probabilities with softmax. We used inverse-frequency class weights and $C=1$. Decreasing $C$ increases regularization. Class weighting makes rare examples matter more to the loss and can reduce precision if the model overpredicts rare categories.
+\textbf{Image preprocessing.} Each crop is placed in the centre of a black square canvas. Crops larger than the canvas are shrunk with their aspect ratio preserved; smaller crops are not enlarged, so the apparent size of an organism is kept. Classical models use a 128 \ensuremath{\times} 128 canvas. Scratch CNN v1/v2 and both EfficientNet experiments use 96 \ensuremath{\times} 96. The supplementary DeepNet uses 64 \ensuremath{\times} 64. LR and SVM features are standardised using statistics computed on the training images only.
 
-\sectiontitle{5 \quad Experimental setup}
-The progress run used the full training fold, seed 464 and a single validation pass. The final test fold stays sealed until the experiment settings are chosen. For the learning curve, each of seeds 464--466 has nested 10/25/50/100\% subsets with 1,256, 3,139, 6,278 and 12,556 images. At 10\%, proportional allocation would give \textit{chaoborus} half an image. Reserving one image per class before allocating the remaining budget preserves all labels and keeps the global subset size fixed.
+The shared membership and nested subsets are identified by the portable SHA-256 below. Our restored split matches the membership checked by the original holdout export, the EfficientNet replication and the shared-fold morphology experiment [17]. Same frames and exact decoded duplicates stay within a fold. Maybe\_cyano has 975 training, 164 validation and 225 test images.
 
-\newpage
-\masthead{VALIDATION AND NEXT MILESTONES}
-\sectiontitle{6 \quad Results}
-\begin{center}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Single-view validation ($n=2{,}690$) & Macro-F1 & Minority macro-F1 & Accuracy \\
-\midrule
-Weighted logistic regression & \textbf{0.512} & 0.145 & 69.37\% \\
-\bottomrule
-\end{tabular}
-\end{center}
+{\small\ttfamily 686731c225aaa96ee13bcbeaf29035a3eee08541a2d15e59ee450d840e0e83fc}
 
-The minority group includes the nine labels with the lowest training support. \textit{Dinobryon} scored 0.776 on 595 examples. The model missed all 3 \textit{chaoborus}, 4 \textit{diatom\_chain}, and 1 \textit{hydra} examples, so a single image can change these estimates substantially. Feature extraction, fitting, and prediction took about 11 seconds on CPU.
+The visual screen compared train and validation crops. It returned zero candidate pairs at its primary threshold and 610 visually similar pairs in the looser D4 sensitivity check. The latter have unknown capture identity. This supports keeping the test protocol tied to three-minute grouping and reporting the possibility of shared longer sessions.
 
-\begin{center}
-\includegraphics[width=\linewidth]{minority_f1.pdf}
-\end{center}
-\figureline{2}{Minority-class validation F1. Numbers in parentheses are the validation support for each label.}
+\sectionline{3 Coding environment}
 
-Next, we will compare no augmentation with D4 training on matched subsets for a scratch CNN and ImageNet-pretrained EfficientNet-B0~\cite{efficientnet}. On each checkpoint, we will compare one view with mean probabilities over eight D4 views. Synthetic batches project roughly 1 and 55 minutes per full-budget CPU epoch, respectively. A GPU pilot will inform the three-seed schedule.
+All code is written in Python and kept in one public GitHub repository, \url{https://github.com/denizcanyoldas/CS464Project}. A command-line package (python -m zoolake) runs the data audit, builds or restores the split, trains a model and writes its configuration, hashes and validation predictions to disk. Each team member works on a branch and merges results into the main branch through pull requests.
 
-\sectiontitle{7 \quad Workload distribution}
-The following responsibilities cover verification of the progress results and the next experiments.
+\textbf{Libraries.} PyTorch 2.10 [12] and torchvision 0.25 (CNNs and the pretrained EfficientNet-B0 weights), scikit-learn 1.8 (logistic regression, SVM, metrics), XGBoost 3.1, SciPy 1.17 (split solver), NumPy 2.2, Pillow 11.2 (image loading) and Matplotlib 3.10 (figures).
 
-{\small\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}p{37mm}p{124mm}@{}}
-\toprule
-\textbf{Member} & \textbf{Responsibility} \\
-\midrule
-Mehmet Mert Suci & Reproduce the data audit and split. Check duplicate cases and explain how the 10\% subset keeps all labels. \\
-Kerem Emre Bayrak & Reproduce the handcrafted-feature baseline. Verify training-only scaling and review the largest classification errors. \\
-Deniz Can Yoldaş & Run the scratch CNN pilots. Compare D4 augmentation and one-view versus eight-view inference on validation. \\
-Osman Kaan Kasap & Time the EfficientNet-B0 pilot. Set feasible training budgets and prepare the learning curves and minority-class comparisons. \\
-\bottomrule
-\end{tabular}
-\par}
+\textbf{Hardware.} The classical models run on CPU in seconds to minutes. CNNs were trained on an Apple M2 Pro through PyTorch’s Metal backend and on Windows machines with NVIDIA GPUs through CUDA (one of them an RTX 4060). A full-data scratch CNN run of up to 50 epochs takes about 13 minutes on a CUDA GPU.
 
-\vspace{-2pt}
+The supplementary runs used Python 3.12.14, PyTorch 2.15.0+cpu and torchvision 0.29.2+cpu on Linux with an AMD EPYC CPU. We used the repository’s image loader, D4 transform and evaluation routine. The experiment script records the class weights, split identity, validation confusion matrix, per-class metrics, epoch history and the selected checkpoint for each run.
+
+At the report snapshot, main is 0d2ed71. The scratch CNN v2 pipeline and its 24 validation runs are available at ddfa10f on osman/scratch-cnn-v2 [18]. Appendix C records all branch heads and the source for each completed workstream.
+
+\sectionline{4 Details of the trained models}
+
+\subline{4.1 Classical models on handcrafted features}
+
+Each image is summarised by 104 numbers: an 8\ensuremath{\times}8 grayscale thumbnail (64), 8-bin colour histograms of the foreground pixels for each channel (24), the mean and standard deviation of the foreground colour (6), six foreground geometry measures such as area and spread, and four edge statistics. An extended set adds 31 morphology features: seven shape measurements (area, major and minor axis length, elongation, perimeter, circularity and radius) computed at three brightness thresholds, and a 10-bin histogram of uniform local binary patterns [9] that describes texture. The classifiers are described below.
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}Logistic regression (LR) [11] gives one linear score per class turned into probabilities by softmax, with L2 regularisation of strength 1/C (C = 1). A smaller C gives a simpler, more strongly regularised model.
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}RBF-SVM [11] is a kernel SVM that can draw non-linear boundaries. C again trades margin width against training errors, and the kernel width \ensuremath{\gamma} controls how local the boundary is. A large \ensuremath{\gamma} can overfit.
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}XGBoost [10] is an ensemble of gradient-boosted decision trees. Tree depth, learning rate and the number of trees set its capacity. It uses unscaled features.
+
+All three use inverse-frequency class weights, so mistakes on rare classes cost more. This can raise recall on rare classes and lower precision if the model starts to over-predict them.
+
+\subline{4.2 Scratch CNN}
+
+The scratch CNN has three convolution blocks with 24, 48 and 96 channels. Each block applies a 3 \ensuremath{\times} 3 convolution, group normalisation, ReLU and 2 \ensuremath{\times} 2 max pooling. Global average pooling and one linear layer then produce 35 class scores. The network is small (about 56k parameters) so that it can be trained from random weights on 12k images. Training minimises class-weighted cross-entropy with AdamW [6].
+
+The first version (v1) trained for six epochs at a fixed learning rate of \ensuremath{10^{-3}}, the same budget as the pretrained model. It was clearly undertrained, so a second version (v2) changes only the training schedule: up to 50 epochs, a cosine learning-rate decay from \ensuremath{10^{-3}} towards zero [7], weight decay of \ensuremath{10^{-4}}, and early stopping when validation macro-F1 has not improved for six epochs. The cosine schedule takes large steps early and small steps late, which lets the network settle into a good solution. Weight decay discourages large weights and reduces overfitting. Early stopping limits wasted epochs once the model stops improving.
+
+\subline{4.3 EfficientNet-B0}
+
+EfficientNet-B0 [4] is a convolutional network of about 4M parameters (with our 35-class output layer) built from mobile inverted bottleneck blocks with squeeze-and-excitation. We start from weights pretrained on ImageNet [5] and replace the final layer with a 35-way linear layer. All layers are then fine-tuned for six epochs with AdamW (learning rate \ensuremath{10^{-3}}, batch size 64) and class-weighted cross-entropy. The pretrained filters already detect edges, textures and parts, so the network needs far fewer plankton images than a model trained from scratch. The main hyperparameters are the learning rate (too high destroys the pretrained features, too low barely adapts them), the number of epochs and the input resolution: at 96 pixels the last feature map is only 3 \ensuremath{\times} 3, which limits fine spatial detail.
+
+\subline{4.4 Rotation handling}
+
+The eight symmetries of a square (four quarter turns, each with or without a mirror flip) form the group D4. D4 training applies a random one of the eight to each training image in every epoch. D4 test-time averaging (TTA) feeds all eight versions of a test image to the model and averages the predicted probabilities. Both are exact for quarter turns because they only permute pixels.
+
+\subline{4.5 DeepNet trained from scratch}
+
+DeepNet is a compact eight-convolution network with 64,259 trainable parameters. It has four two-layer stages at 16, 24, 32 and 48 channels. Each stage uses a stride-2 3 \ensuremath{\times} 3 convolution followed by a stride-1 3 \ensuremath{\times} 3 convolution. Each convolution is followed by batch normalisation and SiLU. Global average pooling reduces the final 4 \ensuremath{\times} 4 feature map to 48 features, and a linear layer produces 35 logits. The smaller canvas and strided convolutions keep CPU training practical. Downsampling also limits the spatial detail available to the classifier.
+
+\subline{4.6 EfficientNetV2-S and recent compact backbones}
+
+EfficientNetV2 is the direct successor to EfficientNet [13]. Its early fused MBConv stages replace the depthwise expansion path with a regular spatial convolution, and later stages use MBConv with squeeze-and-excitation. The paper co-designs the architecture and training schedule for improved parameter efficiency and training speed. In our pilot the ImageNet-1K feature extractor stays frozen. A linear 1,280-to-35 classifier learns from its pooled features, with 44,835 trainable head parameters and 20,177,488 frozen feature-extractor parameters. We retain the 96 \ensuremath{\times} 96 ZooLake canvas and ImageNet channel normalisation.
+
+ConvNeXt V2 combines a convolutional backbone, global response normalisation and masked-autoencoder pretraining. Its Atto variant has about 3.7 million parameters [14]. MobileNetV4 designs mobile-scale networks around the Universal Inverted Bottleneck and includes convolution-only and hybrid variants [15]. These are candidates for a future matched comparison. EfficientNetV2-S is the newer backbone evaluated here.
+
+\subline{4.7 Loss weights and averaging}
+
+For class c, let n(c) be its image count in the chosen training subset, N the number of training images, and K = 35. We compare uniform weights w(c) = 1, inverse-frequency weights w(c) = N / (K \ensuremath{\times} n(c)), and the arithmetic mean of the two w(c) = [1 + N / (K \ensuremath{\times} n(c))] / 2. The inverse weights have a mean of one over training examples. PyTorch computes a weighted cross-entropy mean by dividing the summed weighted loss by the sum of observed example weights in each batch.
+
+On the full fold, inverse-frequency weights are approximately 0.159 for dinobryon and 71.749 for chaoborus. The averaged scheme changes those weights to 0.579 and 36.374, reducing the rare-to-common loss ratio from 451.4 to about 62.8. D4 changes the orientation seen during training while preserving the original label counts. Effective-number reweighting [16] provides another way to moderate the influence of high-frequency classes and remains a candidate for later study.
+
+Support-weighted F1 is an evaluation statistic. It averages each validation class’s F1 with a weight equal to its share of the 2,690 validation examples. We report it beside macro-F1 and minority macro-F1 because it can give a high score when frequent classes are classified well and rare classes are missed.
+
+\sectionline{5 Experimental setup}
+
+The experiments in Sections 6.1–6.7 use the frozen split of Section 2.2. Model selection uses only the validation fold. The test fold was evaluated once, for a model fixed in advance (Section 6.5).
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}Baselines. LR, SVM and XGBoost with 104 and 135 features on the full training fold (seed 464), plus a majority-class predictor, to set a reference level and to measure the value of the morphology features.
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}Learning curves. Scratch CNN v1 and v2 at all four budgets and EfficientNet-B0 at 25\% and 100\%, each with three seeds. LR used both 104 and 135 features at 10\% (three seeds) and 100\%. Goal: question (i).
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}Rotation. The scratch CNN v1/v2 and EfficientNet-B0 configurations are trained with and without D4 augmentation on the same images and seed, and every checkpoint is scored with one view and with 8-view TTA. We also rotate the validation images to eight fixed angles from 0\ensuremath{^{\circ}} to 315\ensuremath{^{\circ}} and measure the mean and worst-angle macro-F1 and how often the prediction agrees with the 0\ensuremath{^{\circ}} prediction. Goal: question (ii).
+
+For each CNN run the checkpoint from the epoch with the best single-view validation macro-F1 is kept. We report the mean and sample standard deviation over seeds where three seeds are available.
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}DeepNet loss and augmentation. Eighteen matched full-fold runs cross three weight schemes with no augmentation or a uniformly sampled D4 transform per training image per epoch, repeated with seeds 464–466. We use 64 \ensuremath{\times} 64 inputs, batch size 128 and six epochs of AdamW with learning rate 0.001, weight decay 0.0001 and cosine decay to zero. Each seed uses shared batch ordering and, in the D4 arms, shared sampled transformations.
+
+\hangindent=12pt\hangafter=1 \hspace{2pt}\textbullet\hspace{4pt}EfficientNetV2-S transfer pilot. Nine runs use the same three weight schemes and three frozen 25\% training subsets (3,139 images each). We use canonical 96 \ensuremath{\times} 96 views, batch size 128 and 30 epochs of AdamW with the same learning rate and weight decay, and cosine decay to zero. The frozen backbone runs in evaluation mode and the cached features feed the learned linear head.
+
+Both new experiments use single-view inference on the same 2,690 validation images. For each run we retain the epoch with the highest validation macro-F1. Means and sample standard deviations describe seed variation on this fixed validation fold. The supplementary runs did not score the test fold.
+
+\sectionline{6 Results}
+
+\subline{6.1 Model comparison on the full training fold}
+
+Table 2 compares the original models trained on the full training fold. The pretrained EfficientNet-B0 leads the full-fold comparison, and 8-view averaging adds about 0.04 macro-F1 and 0.08 minority macro-F1 on top. The morphology features raise every classical model by roughly 0.10 macro-F1 and double the minority score of LR. The new training schedule nearly doubles the scratch CNN’s macro-F1, from 0.328 to 0.609, which shows that a longer training schedule improved this architecture.
+
 {\small
-\renewcommand{\refname}{\large\sffamily References}
-\begin{thebibliography}{9}
-\setlength{\itemsep}{1pt}
-\bibitem{zoolake} S.\ P. Kyathanahally et al. Deep Learning Classification of Lake Zooplankton. \textit{Frontiers in Microbiology} 12, 746297, 2021. \href{https://doi.org/10.3389/fmicb.2021.746297}{doi:10.3389/fmicb.2021.746297}.
-\bibitem{archive} Eawag. \textit{Deep Learning Classification of Zooplankton from Lakes}, ZooLake release. \href{https://opendata.eawag.ch/dataset/52b6ba86-5ecb-448c-8c01-eec7cb209dc7}{Eawag Open Data}.
-\bibitem{eyring} S.\ Eyring et al. Five years of high-frequency data of phytoplankton zooplankton and limnology from a temperate eutrophic lake. \textit{Scientific Data} 12, 653, 2025. \href{https://doi.org/10.1038/s41597-025-04988-9}{doi:10.1038/s41597-025-04988-9}.
-\bibitem{efficientnet} M.\ Tan and Q.\ Le. EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. \textit{ICML}, 2019. \href{https://proceedings.mlr.press/v97/tan19a.html}{PMLR 97, 6105--6114}.
-\end{thebibliography}
-}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{151.64pt}>{\raggedright\arraybackslash}p{62.44pt}>{\raggedright\arraybackslash}p{75.82pt}>{\raggedright\arraybackslash}p{98.12pt}>{\raggedright\arraybackslash}p{57.98pt}@{}}
+\toprule
+\textbf{Model} & \textbf{Inference} & \textbf{Macro-F1} & \textbf{Minority macro-F1} & \textbf{Accuracy} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Model} & \textbf{Inference} & \textbf{Macro-F1} & \textbf{Minority macro-F1} & \textbf{Accuracy} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Majority class (dinobryon) & – & 0.010 & 0.000 & 22.1\% \\
+LR, 104 features & single & 0.511 & 0.143 & 69.3\% \\
+RBF-SVM, 104 features & single & 0.513 & 0.149 & 73.9\% \\
+XGBoost, 104 features & single & 0.529 & 0.130 & 74.5\% \\
+LR, 135 features & single & 0.633 & 0.335 & 78.8\% \\
+RBF-SVM, 135 features & single & 0.616 & 0.289 & 80.6\% \\
+XGBoost, 135 features & single & 0.622 & 0.260 & 82.0\% \\
+Scratch CNN v1† & single & 0.328 \ensuremath{\pm} 0.019 & 0.116 \ensuremath{\pm} 0.055 & 46.9\% \\
+Scratch CNN v2† & single & 0.609 \ensuremath{\pm} 0.006 & 0.360 \ensuremath{\pm} 0.016 & 75.5\% \\
+EfficientNet-B0† & single & 0.710 \ensuremath{\pm} 0.016 & 0.437 \ensuremath{\pm} 0.036 & 85.2\% \\
+EfficientNet-B0† & 8-view TTA & 0.753 \ensuremath{\pm} 0.014 & 0.519 \ensuremath{\pm} 0.028 & 87.6\% \\
+\end{longtable}}
+
+\captionline{\textbf{Table 2.} Validation results (n = 2,690), full training fold, no training augmentation. † Mean \ensuremath{\pm} standard deviation over seeds 464–466; other rows use seed 464.}
+
+\subline{6.2 Learning curves}
+
+Figure 2 shows macro-F1 against the number of training images. Every model shown scores higher at its largest evaluated budget. EfficientNet-B0 trained on a quarter of the data (0.547) already beats every classical model without morphology trained on all of it. LR with morphology is competitive at small budgets: on 1,256 images it reaches 0.509, well above the scratch CNN’s 0.293. The scratch CNN gains the most from extra data. Four of its six full-data runs reached the 50-epoch limit without triggering early stopping, so a longer schedule remains worth evaluating.
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=470pt]{progress_figures/original-figure-2.png}
+\par\raggedright\captionline{\textbf{Figure 2.} Validation macro-F1 versus training-set size (log scale), single-view inference, no training augmentation. Error bars show the standard deviation over three seeds.}
+\end{minipage}\par
+
+The meeting’s original grid used the six-epoch scratch CNN v1 and the single-seed EfficientNet-B0 across all four budgets. The subsequent B0 replication covers 25\% and 100\% with three seeds. Scratch CNN v2 completes the 24-run schedule using the longer training setup. Appendix B retains the numerical results from the meeting [19] and the branch’s aggregate grid [18].
+
+\subline{6.3 Effect of rotation augmentation and test-time averaging}
+
+Table 3 isolates the two rotation techniques. Averaging over eight views helps EfficientNet-B0 at both budgets, and the gain is largest for the rare classes (+0.082 minority macro-F1 at 100\%). For the scratch CNN v2, TTA makes almost no difference (\ensuremath{-}0.004). D4 training effects vary by model and budget. At 100\% the changes are small relative to the variation across seeds. At 25\%, D4 lowers EfficientNet-B0’s score by about 0.09 and increases its variation across seeds. The six-epoch budget may limit EfficientNet-B0’s ability to learn from augmented views. This remains a hypothesis. The scratch CNN v2 trains for up to 50 epochs, and there the differences stay within the spread across seeds. We will test longer training for both networks.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{111.5pt}>{\raggedright\arraybackslash}p{71.36pt}>{\raggedright\arraybackslash}p{84.74pt}>{\raggedright\arraybackslash}p{84.74pt}>{\raggedright\arraybackslash}p{93.66pt}@{}}
+\toprule
+\textbf{Model} & \textbf{Training data} & \textbf{No augmentation} & \textbf{D4 training} & \textbf{Effect of 8-view TTA} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Model} & \textbf{Training data} & \textbf{No augmentation} & \textbf{D4 training} & \textbf{Effect of 8-view TTA} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Scratch CNN v2 & 25\% & 0.382 \ensuremath{\pm} 0.034 & 0.354 \ensuremath{\pm} 0.056 & \ensuremath{-}0.004 \\
+Scratch CNN v2 & 100\% & 0.609 \ensuremath{\pm} 0.006 & 0.606 \ensuremath{\pm} 0.027 & \ensuremath{-}0.004 \\
+EfficientNet-B0 & 25\% & 0.547 \ensuremath{\pm} 0.026 & 0.454 \ensuremath{\pm} 0.082 & +0.036 \\
+EfficientNet-B0 & 100\% & 0.710 \ensuremath{\pm} 0.016 & 0.725 \ensuremath{\pm} 0.014 & +0.043 \\
+\end{longtable}}
+
+\captionline{\textbf{Table 3.} Validation macro-F1 with single-view inference over seeds 464–466, and the change in macro-F1 from 8-view TTA for the model trained without augmentation.}
+
+The meeting’s paired EfficientNet-B0 plot is reproduced in Appendix B. D4 TTA improved macro-F1 in all 12 matched replication checkpoints. Holding inference at one view, the paired D4-training change was \ensuremath{-}0.092 \ensuremath{\pm} 0.094 at 25\% and +0.015 \ensuremath{\pm} 0.018 at 100\%. With TTA held fixed, the corresponding changes were \ensuremath{-}0.088 \ensuremath{\pm} 0.110 and +0.007 \ensuremath{\pm} 0.033. At 100\% with TTA the D4-trained checkpoints reached 0.760 \ensuremath{\pm} 0.019 macro-F1 and 0.518 \ensuremath{\pm} 0.082 minority macro-F1, compared with 0.753 \ensuremath{\pm} 0.014 and 0.519 \ensuremath{\pm} 0.028 without D4 training.
+
+The rotation sweep (Table 4) measures robustness directly. With a single view, EfficientNet-B0 changes its prediction for about a quarter of the images when they are rotated, and its macro-F1 drops from 0.637 at 0\ensuremath{^{\circ}} on the rotation-safe canvas to a mean of 0.610 over the eight angles. The original-canvas, single-view score was 0.721. With 8-view TTA the predictions agree with the upright prediction 94\% of the time and the worst angle still reaches 0.691. Diagonal angles require interpolation and are therefore slightly harder than quarter turns. The morphology features also help the classical model here: at 90\ensuremath{^{\circ}}, LR with morphology scores 0.614 against 0.496 without, and its agreement with the upright prediction rises from 76.7\% to 83.5\%.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{213.38pt}>{\raggedright\arraybackslash}p{81.72pt}>{\raggedright\arraybackslash}p{68.1pt}>{\raggedright\arraybackslash}p{90.8pt}@{}}
+\toprule
+\textbf{Model and inference} & \textbf{Mean macro-F1} & \textbf{Worst angle} & \textbf{Agreement with 0\ensuremath{^{\circ}}} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Model and inference} & \textbf{Mean macro-F1} & \textbf{Worst angle} & \textbf{Agreement with 0\ensuremath{^{\circ}}} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+LR (104 features), single view & 0.458 & 0.441 & 80.4\% \\
+LR (104 features), 8-view TTA & 0.489 & 0.487 & 92.4\% \\
+EfficientNet-B0, single view & 0.610 & 0.581 & 76.1\% \\
+EfficientNet-B0, 8-view TTA & 0.701 & 0.691 & 94.2\% \\
+\end{longtable}}
+
+\captionline{\textbf{Table 4.} Validation scores over eight rotation angles (0\ensuremath{^{\circ}} to 315\ensuremath{^{\circ}} in 45\ensuremath{^{\circ}} steps), full training fold, seed 464.}
+
+In the original Metal timing, the forward pass and probability return over the 2,690 validation images took 1.31 s for a single view and 10.35 s for D4 TTA, approximately 7.9 times as long. The same D4 orbit gives identical averaged probabilities up to numerical precision for exact quarter turns. Diagonal angles use bicubic interpolation. Agreement measures prediction consistency and includes mistakes shared across views.
+
+\subline{6.4 Error analysis}
+
+For this analysis we trained a separate full-data EfficientNet-B0 (seed 464, no augmentation, validation macro-F1 0.705). Its most frequent validation errors are dinobryon predicted as dirt (45 of 595 images), ceratium as diatom\_chain (22 of 147) and cyclops as eudiaptomus (22 of 155), two copepods that look very similar. Grad-CAM [8] heat maps (Figure 3) show strong activations around the bright centre or body axis. The antennae and spines often carry weaker activations in these examples. The maps are coarse because the last feature map is only 3 \ensuremath{\times} 3 at our resolution, so a higher input resolution is one change we plan to try.
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=330pt]{progress_figures/meeting-gradcam.png}
+\par\raggedright\captionline{\textbf{Figure 3.} Three validation errors of EfficientNet-B0. Columns: input image, Grad-CAM for the predicted class, Grad-CAM for the true class. Images: Kyathanahally et al. [1], CC BY 4.0.}
+\end{minipage}\par
+
+The source images and activations come from the separate RTX 4060 checkpoint selected at epoch 5. In the illustrated ceratium error, the predicted-class activation follows the central band and the true-class activation weights the surrounding region. Each map is normalised individually. In this validation run, the reverse eudiaptomus-to-cyclops error appeared in one of 97 examples [17].
+
+\subline{6.5 Locked test evaluation}
+
+To check that our validation-based choices transfer, we fixed the full-data EfficientNet-B0 (seed 464, no training augmentation, 8-view TTA) before opening the test fold. This checkpoint had the highest validation macro-F1 (0.769) among the full-data seed-464 models. On the 2,691 test images it reached 0.780 macro-F1, 0.578 minority macro-F1 and 90.0\% accuracy. The validation and test scores are close for this holdout. Some rare classes have only two or three test images (chaoborus, hydra), so their individual scores are uncertain. The test fold will be used again only for the final frozen models.
+
+The most frequent locked-test errors were unknown \ensuremath{\rightarrow} rotifers (16) and eudiaptomus \ensuremath{\rightarrow} cyclops (15). Chaoborus and hydra contribute just two and three test images, respectively. The test score refers to the historically frozen seed-464 checkpoint. Its selection record and per-class test metrics are archived in the repository [17].
+
+\subline{6.6 Imbalance and augmentation}
+
+The original seed-464 scratch CNN v1 weighting experiment held D4 training fixed. At 100\%, inverse-frequency weights lifted single-view minority macro-F1 from 0.000 to 0.130, while overall macro-F1 fell from 0.380 to 0.318 and accuracy fell from 69.0\% to 46.4\%. At 10\%, the minority score moved from 0.000 to 0.004. The effect persisted under D4 TTA at full budget. Table 5 gives the full comparison.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{70.08pt}>{\raggedright\arraybackslash}p{96.36pt}>{\raggedright\arraybackslash}p{65.7pt}>{\raggedright\arraybackslash}p{65.7pt}>{\raggedright\arraybackslash}p{74.46pt}>{\raggedright\arraybackslash}p{65.7pt}@{}}
+\toprule
+\textbf{Training budget} & \textbf{Loss weight} & \textbf{Inference} & \textbf{Macro-F1} & \textbf{Minority F1} & \textbf{Accuracy} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Training budget} & \textbf{Loss weight} & \textbf{Inference} & \textbf{Macro-F1} & \textbf{Minority F1} & \textbf{Accuracy} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+10\% & Inverse frequency & Single & 0.051 & 0.004 & 14.7\% \\
+10\% & Inverse frequency & 8-view TTA & 0.056 & 0.026 & 14.6\% \\
+10\% & Uniform & Single & 0.079 & 0.000 & 32.7\% \\
+10\% & Uniform & 8-view TTA & 0.079 & 0.000 & 32.6\% \\
+100\% & Inverse frequency & Single & 0.318 & 0.130 & 46.4\% \\
+100\% & Inverse frequency & 8-view TTA & 0.315 & 0.127 & 46.2\% \\
+100\% & Uniform & Single & 0.380 & 0.000 & 69.0\% \\
+100\% & Uniform & 8-view TTA & 0.382 & 0.000 & 69.1\% \\
+\end{longtable}}
+
+\captionline{\textbf{Table 5.} Archived scratch CNN v1 weighting ablation, seed 464 and D4 training. All rows use the shared validation fold [17].}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{56.94pt}>{\raggedright\arraybackslash}p{91.98pt}>{\raggedright\arraybackslash}p{74.46pt}>{\raggedright\arraybackslash}p{74.46pt}>{\raggedright\arraybackslash}p{74.46pt}>{\raggedright\arraybackslash}p{65.7pt}@{}}
+\toprule
+\textbf{D4 training} & \textbf{Loss weight} & \textbf{Macro-F1} & \textbf{Minority F1} & \textbf{Weighted F1} & \textbf{Accuracy} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{D4 training} & \textbf{Loss weight} & \textbf{Macro-F1} & \textbf{Minority F1} & \textbf{Weighted F1} & \textbf{Accuracy} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+No & Uniform & 0.396 \ensuremath{\pm} 0.019 & 0.000 \ensuremath{\pm} 0.000 & 0.688 \ensuremath{\pm} 0.023 & 0.725 \ensuremath{\pm} 0.015 \\
+No & Averaged & 0.410 \ensuremath{\pm} 0.073 & 0.114 \ensuremath{\pm} 0.049 & 0.643 \ensuremath{\pm} 0.071 & 0.659 \ensuremath{\pm} 0.063 \\
+No & Inverse frequency & 0.382 \ensuremath{\pm} 0.077 & 0.143 \ensuremath{\pm} 0.015 & 0.488 \ensuremath{\pm} 0.124 & 0.482 \ensuremath{\pm} 0.131 \\
+Yes & Uniform & 0.402 \ensuremath{\pm} 0.035 & 0.010 \ensuremath{\pm} 0.017 & 0.685 \ensuremath{\pm} 0.054 & 0.719 \ensuremath{\pm} 0.051 \\
+Yes & Averaged & 0.422 \ensuremath{\pm} 0.018 & 0.122 \ensuremath{\pm} 0.039 & 0.644 \ensuremath{\pm} 0.015 & 0.656 \ensuremath{\pm} 0.016 \\
+Yes & Inverse frequency & 0.257 \ensuremath{\pm} 0.125 & 0.072 \ensuremath{\pm} 0.062 & 0.360 \ensuremath{\pm} 0.148 & 0.377 \ensuremath{\pm} 0.119 \\
+\end{longtable}}
+
+\captionline{\textbf{Table 6.} DeepNet on 12,556 training images. Single-view validation mean \ensuremath{\pm} sample SD over seeds 464–466. Accuracy is reported as a proportion.}
+
+Across the six DeepNet configurations, the highest mean macro-F1 was 0.422 with averaged weights and D4 augmentation. The highest mean minority macro-F1 was 0.143 with inverse frequency weights and no augmentation. Under uniform weighting, minority macro-F1 was 0.000 without D4 and 0.010 with D4. The preferred configuration depends on whether the objective emphasises rare-class performance or overall performance.
+
+Holding weight scheme fixed, D4 changed DeepNet’s mean overall and minority macro-F1 by the following paired differences. Uniform weights gave +0.006 overall and +0.010 for the minority cohort. Averaged weights gave +0.012 overall and +0.008 for the minority cohort. Inverse frequency weights gave -0.125 overall and -0.071 for the minority cohort. The short training schedule produced substantial epoch-to-epoch movement in validation scores, so the choice of checkpoint matters.
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=467pt]{progress_figures/class-weight-experiments.png}
+\par\raggedright\captionline{\textbf{Figure 4.} Validation macro-F1 by loss weighting and augmentation. Points are three-seed means, and bars show sample standard deviations. EfficientNetV2-S is a separate 25\%-budget frozen-feature experiment.}
+\end{minipage}\par
+
+\subline{6.7 EfficientNetV2-S validation pilot}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{111.5pt}>{\raggedright\arraybackslash}p{80.28pt}>{\raggedright\arraybackslash}p{89.2pt}>{\raggedright\arraybackslash}p{93.66pt}>{\raggedright\arraybackslash}p{71.36pt}@{}}
+\toprule
+\textbf{Loss weight} & \textbf{Macro-F1} & \textbf{Minority macro-F1} & \textbf{Support-weighted F1} & \textbf{Accuracy} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Loss weight} & \textbf{Macro-F1} & \textbf{Minority macro-F1} & \textbf{Support-weighted F1} & \textbf{Accuracy} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Uniform & 0.611 \ensuremath{\pm} 0.010 & 0.156 \ensuremath{\pm} 0.039 & 0.829 \ensuremath{\pm} 0.004 & 0.842 \ensuremath{\pm} 0.004 \\
+Averaged & 0.666 \ensuremath{\pm} 0.007 & 0.329 \ensuremath{\pm} 0.039 & 0.840 \ensuremath{\pm} 0.000 & 0.842 \ensuremath{\pm} 0.002 \\
+Inverse frequency & 0.650 \ensuremath{\pm} 0.011 & 0.309 \ensuremath{\pm} 0.045 & 0.825 \ensuremath{\pm} 0.002 & 0.814 \ensuremath{\pm} 0.004 \\
+\end{longtable}}
+
+\captionline{\textbf{Table 7.} EfficientNetV2-S with a learned linear head at 25\% of the training fold. Single-view validation mean \ensuremath{\pm} sample SD across seeds 464–466. Accuracy is reported as a proportion.}
+
+Averaged weighting improved overall macro-F1 on all three seeds. Its mean paired gain was +0.054 overall and +0.174 on the nine minority labels. Mean minority recall moved from 0.116 to 0.356 and mean minority precision moved from 0.284 to 0.377. The averaged scheme also gave the highest support-weighted F1 in this pilot. Full inverse-frequency weighting increased minority macro-F1 over uniform loss but reduced accuracy to 81.4\%.
+
+On the same 25\% budgets, the fine-tuned EfficientNet-B0 benchmark with no training augmentation and one view averaged 0.547 macro-F1. The EfficientNetV2-S pilot used a frozen backbone, a different classifier schedule and a new weighting variant. A matched fine-tuning comparison would help attribute the difference. The historical full-budget EfficientNet-B0 checkpoints with TTA had the strongest overall results in the study.
+
+\subline{6.8 Next steps}
+
+For the final report we will (1) extend the three-seed EfficientNet-B0 runs to the 10\% and 50\% budgets, (2) test a longer schedule for the D4-augmented networks and extend the scratch CNN v2 training where it reaches the epoch cap, (3) try a larger input resolution for the CNNs, and (4) evaluate the final models of each family once on the test fold after freezing the protocol.
+
+The progress meeting raised three questions for the TA [19]. Is the three-minute capture grouping acceptable? Is one frozen evaluation now and one final evaluation of frozen models an acceptable test protocol? Is pretrained EfficientNet-B0 suitable alongside the scratch CNN? The supplementary EfficientNetV2-S and DeepNet results now give additional validation evidence for the model discussion.
+
+For the imbalance work, the next comparison is to repeat the averaged loss on EfficientNet-B0 and a fine-tuned EfficientNetV2-S at matched resolution and budget. Per-class recall and precision, minority macro-F1 and support-weighted F1 should be reported together. Validation evidence determines whether either model enters the final frozen test comparison.
+
+\sectionline{7 Workload distribution}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{136.3pt}>{\raggedright\arraybackslash}p{333.7pt}@{}}
+\toprule
+\textbf{Member} & \textbf{Contributions so far} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Member} & \textbf{Contributions so far} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Mehmet Mert Suci & Data audit and the capture-grouped split with the frozen fold map; the command-line training pipeline; the first CNN study (scratch CNN v1, EfficientNet-B0, SVM and XGBoost baselines); the rotation sweep and the locked test evaluation; the three-seed EfficientNet-B0 replication. \\
+Deniz Can Yoldaş & First ZooLake baseline and rotation experiments; the 31 morphology features and their evaluation with LR, SVM and XGBoost on the shared split; the Grad-CAM error analysis. \\
+Osman Kaan Kasap & Scratch CNN v2: cosine learning-rate schedule, weight decay and early stopping, and its 24-run study over four training budgets, three seeds and two augmentation settings. \\
+Kerem Emre Bayrak & Integration of the feature and CNN code into one pipeline; split-consistency checks across all members’ runs; the cross-model result tables and learning-curve comparison (Figure 2); proposal and this report. \\
+\end{longtable}}
+
+At the 23 November meeting, Kerem was assigned integration, review and the final report. Mert was assigned the remaining 10\% and 50\% EfficientNet-B0 replications and longer D4 runs. Deniz was assigned the morphology follow-up and Grad-CAM, and Kaan was assigned scratch CNN v2 and final figures [19]. The morphology and Grad-CAM rerun and the 24-run scratch study are available in the repository [17, 18].
+
+\sectionline{References}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://doi.org/10.3389/fmicb.2021.746297}{[1] S. P. Kyathanahally, T. Hardeman, E. Merz, T. Bulas, M. Reyes, P. Isles, F. Pomati and M. Baity-Jesi. Deep learning classification of lake zooplankton. Frontiers in Microbiology 12, 746297, 2021. doi:10.3389/fmicb.2021.746297.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://opendata.eawag.ch/dataset/52b6ba86-5ecb-448c-8c01-eec7cb209dc7}{[2] Eawag. Deep Learning Classification of Zooplankton from Lakes (ZooLake dataset). Eawag Open Data.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://doi.org/10.1038/s41597-025-04988-9}{[3] S. Eyring et al. Five years of high-frequency data of phytoplankton, zooplankton and limnology from a temperate eutrophic lake. Scientific Data 12, 653, 2025. doi:10.1038/s41597-025-04988-9.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://proceedings.mlr.press/v97/tan19a.html}{[4] M. Tan and Q. V. Le. EfficientNet: Rethinking model scaling for convolutional neural networks. In Proc. ICML, PMLR 97, 6105–6114, 2019.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://doi.org/10.1109/CVPR.2009.5206848}{[5] J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li and L. Fei-Fei. ImageNet: A large-scale hierarchical image database. In Proc. CVPR, 248–255, 2009.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://openreview.net/forum?id=Bkg6RiCqY7}{[6] I. Loshchilov and F. Hutter. Decoupled weight decay regularization. In Proc. ICLR, 2019.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://openreview.net/forum?id=Skq89Scxx}{[7] I. Loshchilov and F. Hutter. SGDR: Stochastic gradient descent with warm restarts. In Proc. ICLR, 2017.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://openaccess.thecvf.com/content_iccv_2017/html/Selvaraju_Grad-CAM_Visual_Explanations_ICCV_2017_paper.html}{[8] R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh and D. Batra. Grad-CAM: Visual explanations from deep networks via gradient-based localization. In Proc. ICCV, 618–626, 2017.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://doi.org/10.1109/TPAMI.2002.1017623}{[9] T. Ojala, M. Pietikäinen and T. Mäenpää. Multiresolution gray-scale and rotation invariant texture classification with local binary patterns. IEEE TPAMI 24(7), 971–987, 2002.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://doi.org/10.1145/2939672.2939785}{[10] T. Chen and C. Guestrin. XGBoost: A scalable tree boosting system. In Proc. KDD, 785–794, 2016.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://www.jmlr.org/papers/v12/pedregosa11a.html}{[11] F. Pedregosa et al. Scikit-learn: Machine learning in Python. Journal of Machine Learning Research 12, 2825–2830, 2011.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://papers.nips.cc/paper_files/paper/2019/hash/bdbca288fee7f92f2bfa9f7012727740-Abstract.html}{[12] A. Paszke et al. PyTorch: An imperative style, high-performance deep learning library. In Proc. NeurIPS, 8024–8035, 2019.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://proceedings.mlr.press/v139/tan21a.html}{[13] M. Tan and Q. V. Le. EfficientNetV2: Smaller models and faster training. In Proc. ICML, PMLR 139, 10096–10106, 2021.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://openaccess.thecvf.com/content/CVPR2023/html/Woo_ConvNeXt_V2_Co-Designing_and_Scaling_ConvNets_With_Masked_Autoencoders_CVPR_2023_paper.html}{[14] S. Woo et al. ConvNeXt V2: Co-designing and scaling ConvNets with masked autoencoders. In Proc. CVPR, 16133–16142, 2023.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/5647_ECCV_2024_paper.php}{[15] D. Qin et al. MobileNetV4: Universal models for the mobile ecosystem. In Proc. ECCV, 78–96, 2024.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://openaccess.thecvf.com/content_CVPR_2019/html/Cui_Class-Balanced_Loss_Based_on_Effective_Number_of_Samples_CVPR_2019_paper.html}{[16] Y. Cui, M. Jia, T.-Y. Lin, Y. Song and S. Belongie. Class-balanced loss based on effective number of samples. In Proc. CVPR, 9268–9277, 2019.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://github.com/denizcanyoldas/CS464Project/tree/0d2ed7176d479ce7f8c3a5c7bd9d793923730126}{[17] CS 464 ZooLake team. Project repository, frozen folds, study configuration and results. Main snapshot 0d2ed71.}\par}
+
+{\small\hangindent=17pt\hangafter=1 \href{https://github.com/denizcanyoldas/CS464Project/tree/ddfa10f3679d9ce550520d76cf7fc9058f0b5156}{[18] O. K. Kasap. Scratch CNN v2 code, configuration and 24-run validation results. Branch osman/scratch-cnn-v2, ddfa10f.}\par}
+
+{\small\hangindent=17pt\hangafter=1 [19] CS 464 ZooLake team. Plankton Classification on ZooLake. Progress meeting slides, Bilkent University, 23 November 2026.\par}
+
+\sectionline{Appendix A. Class support}
+
+The release column includes all 17,943 original images. The grouped counts exclude six conflicting duplicates. Membership in the minority cohort is defined by full-training support. All folds retain all 35 labels.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{140.16pt}>{\raggedright\arraybackslash}p{61.32pt}>{\raggedright\arraybackslash}p{56.94pt}>{\raggedright\arraybackslash}p{65.7pt}>{\raggedright\arraybackslash}p{52.56pt}>{\raggedright\arraybackslash}p{61.32pt}@{}}
+\toprule
+\textbf{Class label} & \textbf{Full release} & \textbf{Train} & \textbf{Validation} & \textbf{Test} & \textbf{Minority} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Class label} & \textbf{Full release} & \textbf{Train} & \textbf{Validation} & \textbf{Test} & \textbf{Minority} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+aphanizomenon & 225 & 143 & 41 & 41 &  \\
+asplanchna & 607 & 409 & 110 & 87 &  \\
+asterionella & 1,055 & 868 & 48 & 138 &  \\
+bosmina & 80 & 51 & 14 & 15 & Yes \\
+brachionus & 137 & 86 & 25 & 26 &  \\
+ceratium & 814 & 526 & 147 & 141 &  \\
+chaoborus & 10 & 5 & 3 & 2 & Yes \\
+conochilus & 264 & 177 & 42 & 45 &  \\
+copepod\_skins & 33 & 23 & 5 & 5 & Yes \\
+cyclops & 866 & 563 & 155 & 148 &  \\
+daphnia & 721 & 482 & 118 & 121 &  \\
+daphnia\_skins & 46 & 29 & 9 & 8 & Yes \\
+diaphanosoma & 1,089 & 829 & 130 & 130 &  \\
+diatom\_chain & 17 & 10 & 4 & 3 & Yes \\
+dinobryon & 3,321 & 2,257 & 595 & 467 &  \\
+dirt & 131 & 97 & 15 & 19 &  \\
+eudiaptomus & 537 & 346 & 97 & 94 &  \\
+filament & 405 & 307 & 48 & 50 &  \\
+fish & 222 & 140 & 41 & 41 &  \\
+fragilaria & 306 & 215 & 35 & 56 &  \\
+hydra & 18 & 14 & 1 & 3 & Yes \\
+kellicottia & 519 & 332 & 94 & 93 &  \\
+keratella\_cochlearis & 112 & 79 & 12 & 21 & Yes \\
+keratella\_quadrata & 420 & 291 & 55 & 74 &  \\
+leptodora & 203 & 127 & 38 & 38 &  \\
+maybe\_cyano & 1,364 & 975 & 164 & 225 &  \\
+nauplius & 1,507 & 1,054 & 273 & 180 &  \\
+paradileptus & 424 & 297 & 50 & 77 &  \\
+polyarthra & 80 & 53 & 14 & 12 & Yes \\
+rotifers & 744 & 566 & 88 & 89 &  \\
+synchaeta & 142 & 102 & 16 & 24 &  \\
+trichocerca & 255 & 187 & 38 & 30 &  \\
+unknown & 245 & 166 & 38 & 41 &  \\
+unknown\_plankton & 71 & 47 & 14 & 10 & Yes \\
+uroglena & 953 & 703 & 113 & 137 &  \\
+Total & 17,943 & 12,556 & 2,690 & 2,691 & 9 labels \\
+\end{longtable}}
+
+\captionline{Table A1. ZooLake support by label before quarantine and in the three capture-grouped folds.}
+
+\sectionline{Appendix B. Meeting results and scratch CNN v2}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{89.2pt}>{\raggedright\arraybackslash}p{71.36pt}>{\raggedright\arraybackslash}p{89.2pt}>{\raggedright\arraybackslash}p{89.2pt}>{\raggedright\arraybackslash}p{107.04pt}@{}}
+\toprule
+\textbf{Training images} & \textbf{Scratch v1} & \textbf{Scratch v1 + D4} & \textbf{EfficientNet-B0} & \textbf{EfficientNet-B0 + D4} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Training images} & \textbf{Scratch v1} & \textbf{Scratch v1 + D4} & \textbf{EfficientNet-B0} & \textbf{EfficientNet-B0 + D4} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+1,256 (10\%) & 0.040 & 0.035 & 0.401 & 0.466 \\
+3,139 (25\%) & 0.125 & 0.103 & 0.574 & 0.454 \\
+6,278 (50\%) & 0.221 & 0.208 & 0.593 & 0.653 \\
+12,556 (100\%) & 0.328 & 0.337 & 0.721 & 0.716 \\
+\end{longtable}}
+
+\captionline{Table B1. Original single-view meeting grid. Scratch CNN v1 is the mean of seeds 464–466. EfficientNet-B0 uses seed 464. D4 denotes training augmentation.}
+
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=467pt]{progress_figures/meeting-efficientnet.png}
+\par\raggedright\captionline{Figure B1. EfficientNet-B0 replication plot shown at the progress meeting [19]. Error bars show the sample SD over seeds 464–466.}
+\end{minipage}\par
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{38.7pt}>{\raggedright\arraybackslash}p{43.0pt}>{\raggedright\arraybackslash}p{68.8pt}>{\raggedright\arraybackslash}p{73.1pt}>{\raggedright\arraybackslash}p{64.5pt}>{\raggedright\arraybackslash}p{68.8pt}>{\raggedright\arraybackslash}p{73.1pt}@{}}
+\toprule
+\textbf{Budget} & \textbf{Train aug.} & \textbf{Single macro-F1} & \textbf{Single minority F1} & \textbf{Single accuracy} & \textbf{TTA macro-F1} & \textbf{TTA minority F1} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Budget} & \textbf{Train aug.} & \textbf{Single macro-F1} & \textbf{Single minority F1} & \textbf{Single accuracy} & \textbf{TTA macro-F1} & \textbf{TTA minority F1} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+10\% & None & 0.293 \ensuremath{\pm} 0.010 & 0.078 \ensuremath{\pm} 0.037 & 0.454 \ensuremath{\pm} 0.006 & 0.291 \ensuremath{\pm} 0.007 & 0.069 \ensuremath{\pm} 0.037 \\
+10\% & D4 & 0.282 \ensuremath{\pm} 0.013 & 0.094 \ensuremath{\pm} 0.040 & 0.445 \ensuremath{\pm} 0.031 & 0.284 \ensuremath{\pm} 0.019 & 0.099 \ensuremath{\pm} 0.034 \\
+25\% & None & 0.382 \ensuremath{\pm} 0.034 & 0.148 \ensuremath{\pm} 0.037 & 0.539 \ensuremath{\pm} 0.029 & 0.378 \ensuremath{\pm} 0.033 & 0.140 \ensuremath{\pm} 0.039 \\
+25\% & D4 & 0.353 \ensuremath{\pm} 0.056 & 0.137 \ensuremath{\pm} 0.060 & 0.511 \ensuremath{\pm} 0.030 & 0.349 \ensuremath{\pm} 0.051 & 0.124 \ensuremath{\pm} 0.049 \\
+50\% & None & 0.500 \ensuremath{\pm} 0.013 & 0.236 \ensuremath{\pm} 0.010 & 0.661 \ensuremath{\pm} 0.013 & 0.494 \ensuremath{\pm} 0.019 & 0.233 \ensuremath{\pm} 0.032 \\
+50\% & D4 & 0.498 \ensuremath{\pm} 0.020 & 0.247 \ensuremath{\pm} 0.040 & 0.650 \ensuremath{\pm} 0.032 & 0.492 \ensuremath{\pm} 0.020 & 0.229 \ensuremath{\pm} 0.032 \\
+100\% & None & 0.609 \ensuremath{\pm} 0.006 & 0.360 \ensuremath{\pm} 0.016 & 0.755 \ensuremath{\pm} 0.007 & 0.605 \ensuremath{\pm} 0.007 & 0.354 \ensuremath{\pm} 0.008 \\
+100\% & D4 & 0.606 \ensuremath{\pm} 0.027 & 0.353 \ensuremath{\pm} 0.041 & 0.749 \ensuremath{\pm} 0.023 & 0.608 \ensuremath{\pm} 0.027 & 0.352 \ensuremath{\pm} 0.042 \\
+\end{longtable}}
+
+\captionline{Table B2. Scratch CNN v2 branch results recomputed from the 24-run experiment summary [18]. Values are three-seed means \ensuremath{\pm} sample SD. Accuracy is a proportion.}
+
+The scratch CNN v2 branch retains per-run validation predictions and per-class scores, best epochs, full training logs, run configurations and saved checkpoint hashes. The final branch config uses 96 \ensuremath{\times} 96 RGB images, up to 50 epochs, AdamW at 0.001 with 0.0001 weight decay, cosine annealing, batch size 64, early-stopping patience six and a minimum improvement of 0.0001. Published checkpoint hashes allow comparison with matching local artifacts.
+
+\clearpage
+
+\sectionline{Appendix C. Repository snapshot and prior experiments}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{166.32pt}>{\raggedright\arraybackslash}p{64.68pt}>{\raggedright\arraybackslash}p{231.0pt}@{}}
+\toprule
+\textbf{Branch} & \textbf{Head} & \textbf{Workstream} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Branch} & \textbf{Head} & \textbf{Workstream} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+main & 0d2ed71 & Integrated grouped pipeline and result artifacts through EfficientNet-B0 replication \\
+deniz/morphology-rerun & d2e7685 & Shared-fold morphology, three classical models and Grad-CAM \\
+kerem/integrate-zoolake & 3773e01 & Integration of grouped pipeline and legacy provider experiment \\
+mert/efficientnet-replication & dacc0bf & Three-seed EfficientNet-B0 replication and paired analyses \\
+mert/folds & 9aaa02d & Frozen group-to-fold map \\
+osman/scratch-cnn-v2 & ddfa10f & Scratch CNN v2 trainer, configuration and 24-run results, two commits ahead of main \\
+zoolake-grouped & 7b793a6 & Original grouped audit, baseline and study implementation \\
+zoolake-grouped-morphology & 4841ecd & Earlier grouped morphology study on a separate frozen assignment \\
+\end{longtable}}
+
+\captionline{Table C1. GitHub branch tips used for this report [17, 18].}
+
+The earlier grouped morphology study used the same source release and fold sizes with a different three-minute assignment. On that split, morphology increased full-budget LR macro-F1 from 0.5275 to 0.6169, 10\%-budget mean from 0.4182 to 0.4948, and 90\ensuremath{^{\circ}} macro-F1 from 0.5262 to 0.6249. On the shared folds, the library baseline recorded 0.5122 macro-F1 and the later Windows LR rerun recorded 0.5112. The extended shared-fold LR reached 0.6333. The separately refitted legacy implementation reached 0.5600 there. These scores describe different feature recipes or fold assignments, as indicated.
+
+The legacy provider-fold LR pipeline used 324 HOG values, 48 RGB histogram bins and seven Hu moments on a padded 128 \ensuremath{\times} 128 canvas with unweighted L2 logistic regression. With its separate 12,557 / 2,690 / 2,690 split, it reached 0.557 validation macro-F1 and 79.6\% accuracy at full budget. At 10\%, eight copied D4 views raised upright macro-F1 from 0.403 to 0.450 and 90\ensuremath{^{\circ}} macro-F1 from 0.338 to 0.447. Provider-fold results predate the grouped protocol and are excluded from its validation selection and locked-test comparison.
+
+The original grouped study recorded 35 main fits and two additional loss-weighting fits. The shared-fold morphology rerun contributes the three paired classifier comparisons, 10\% LR repetitions and the quarter-turn replay. The EfficientNet-B0 replication adds 12 runs, and scratch CNN v2 adds 24. The 27 supplementary fits in this revision are the 18 DeepNet runs and nine EfficientNetV2-S head fits. Their reproduction package contains the training script, run metadata, histories, per-class validation results, summary tables and selected trainable weights.
+
 \end{document}

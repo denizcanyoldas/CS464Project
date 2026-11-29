@@ -72,6 +72,12 @@ python -m zoolake.study --runs artifacts/runs/efficientnet-replication/transfer-
 
 Run the aggregation after all 12 fits finish. The replication uses the validation fold throughout. See the [replication results and provenance](results/efficientnet-replication/README.md).
 
+### Scratch CNN v2 and class weighting
+
+The [scratch CNN v2 study](artifacts/scratch-v2-final/README.md) crosses four training budgets, two augmentation settings and three seeds. Its [training script](scripts/run_scratch_v2.py) and [final configuration](configs/scratch_v2_final.toml) define the longer cosine schedule and validation early stopping.
+
+The [class-weighting study](results/imbalance/README.md) adds 18 DeepNet fits and nine EfficientNetV2-S head fits on the same frozen folds. It provides the per-run validation findings, selected weights and reproduction commands for both models.
+
 ## Reproduce the baseline
 
 Run from the repository root. The raw data and Python environment are in sibling directories `../data` and `../.venv`. The project was exercised with Python 3.13.3.
@@ -143,12 +149,9 @@ EfficientNet-B0 downloads its ImageNet weights on the first run unless they are 
 
 ## Report source
 
-The progress report is dated 20 November and due **Sunday, 29 November 2026 at 23:59**. It includes the four names and student numbers from the proposal and gives each member a workstream. Mert’s audit and split verification steps are in [the research decisions](DECISIONS.md#presentation-assignment-for-mehmet-mert-suci).
+The [29 November progress report](deliverable/progress_report.pdf) includes the shared-fold studies, the meeting results, the scratch CNN v2 runs, and the DeepNet and EfficientNetV2-S validation experiments. Its editable [LaTeX source](report/progress_report.tex) uses the [checked-in figures](report/progress_figures/).
 
 ```bash
-python report/make_figures.py
 cd report
-tectonic --outdir ../deliverable progress_report.tex
+xelatex -interaction=nonstopmode -halt-on-error -output-directory=../deliverable progress_report.tex
 ```
-
-The figure script defaults to the reported run under `artifacts/runs/baseline-lr-s464`. To use the reproduction, pass `--metrics artifacts/runs/reproduction-lr-s464/metrics.json`. The report source and its figures are under `report/`.
