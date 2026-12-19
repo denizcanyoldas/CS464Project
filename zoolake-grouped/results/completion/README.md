@@ -2,6 +2,19 @@
 
 Run from `zoolake-grouped` using Python 3.12 and the packages in [requirements-cnn.txt](../../requirements-cnn.txt). Extract the [verified archive](../../ZOOLAKE_DATASET_NOTES.md) under `../data/zoolake` so it contains `data/`. The large provider pickle can be skipped. Use a fresh local output directory when reproducing a published run.
 
+## Frozen evaluations
+
+[Selections published before scoring](https://github.com/denizcanyoldas/CS464Project/commit/8bd5f34) · [Holdout table and model digests](holdout.csv)
+
+| Model | View | Macro-F1 | Minority F1 | Weighted F1 | Accuracy |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [LR with morphology](test/classical/) | Single | 0.6336 | 0.2481 | 0.8320 | 82.16% |
+| [Scratch CNN v2](test/scratch/) | Single | 0.6361 | 0.3832 | 0.7944 | 78.78% |
+| [DeepNet](test/deepnet/) | Single | 0.6245 | 0.3357 | 0.8075 | 80.86% |
+| [EfficientNet-B0, historical](../final-study/test/) | D4 TTA | 0.7800 | 0.5779 | 0.9037 | 90.00% |
+
+All four rows use the same 2,691 images. The B0 row reuses the original evaluation. The other three checkpoints are included in [runs](runs/) for local inference. For example, from `zoolake-grouped`, run `python -m zoolake.predict --run results/completion/runs/deepnet-64-12 --image /path/to/roi.jpeg`. Only load joblib models from a trusted checkout.
+
 ## Files
 
 [Run scores](validation.csv) · [Precision, recall, F1 and support by class](per_class.csv) · [Settings, epoch histories and confusion matrices](runs/) · [Split identity](split_identity.json)
@@ -81,6 +94,7 @@ python report/validation_gradcam.py --minority-only \
 python -m unittest discover -s tests -v
 python scripts/freeze_families.py freeze
 python scripts/freeze_families.py evaluate
+python scripts/collect_holdout.py
 ```
 
 [Minority errors](minority_errors.csv) count missed examples by true label and false positives by predicted label, with ties in the most frequent confusion resolved alphabetically. They use the [archived full-budget validation predictions](../deniz-common/README.md), including the separate single-view B0 model. The morphology plot uses those same classical runs. Numbers in parentheses are validation support.

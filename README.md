@@ -4,6 +4,14 @@ Bilkent University · CS 464 Machine Learning · Kerem Emre Bayrak, Deniz Can Yo
 
 The TA asked us to continue with ZooLake instead of the Galaxy10 DECaLS dataset in our proposal.
 
+## Current results
+
+[Holdout comparison](zoolake-grouped/results/completion/README.md#frozen-evaluations) · [Learning curves](zoolake-grouped/results/completion/learning_curves.png) · [Validation scores](zoolake-grouped/results/completion/validation.csv) · [Per-class metrics](zoolake-grouped/results/completion/per_class.csv) · [Minority errors](zoolake-grouped/results/completion/minority_errors.csv)
+
+The grouped study uses 12,556 training, 2,690 validation and 2,691 holdout images. The original EfficientNet-B0 evaluation reached 0.7800 test macro-F1. The follow-up evaluated the frozen classical, scratch v2 and DeepNet checkpoints on the same holdout. See the [selection records](zoolake-grouped/results/completion/selections/) and [reproduction commands](zoolake-grouped/results/completion/README.md#commands).
+
+## Earlier work
+
 [Deniz's shared-fold results](zoolake-grouped/results/deniz-common/README.md) compare morphology features in LR, SVM and XGBoost and show Grad-CAM examples for a separate EfficientNet-B0 validation run. The [TA's written feedback](zoolake-grouped/references/TA_DATASET_FEEDBACK.md) explains the change of dataset.
 
 - [Updated progress report](zoolake-grouped/deliverable/progress_report.pdf) and [LaTeX source](zoolake-grouped/report/progress_report.tex)

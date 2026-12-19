@@ -55,7 +55,7 @@ def export(source, split_path, out):
     columns = ["label", "support", "precision", "recall", "f1"]
     ordered = sorted(labels, key=lambda label: (score["per_class"][label]["support"], label))
     with (out / "test_per_class.csv").open("w", encoding="utf-8", newline="") as target:
-        writer = csv.DictWriter(target, fieldnames=columns)
+        writer = csv.DictWriter(target, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows({"label": label, **score["per_class"][label]} for label in ordered)
 
@@ -80,7 +80,7 @@ def export(source, split_path, out):
         key=lambda row: (-row[0], row[1], row[2]),
     )[:10]
     with (out / "test_top_confusions.csv").open("w", encoding="utf-8", newline="") as target:
-        writer = csv.writer(target)
+        writer = csv.writer(target, lineterminator="\n")
         writer.writerow(["count", "true", "predicted"])
         writer.writerows(ranking)
 

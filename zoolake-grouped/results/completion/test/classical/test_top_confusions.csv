@@ -1,0 +1,11 @@
+count,true,predicted
+14,rotifers,polyarthra
+12,rotifers,brachionus
+11,eudiaptomus,cyclops
+9,asterionella,dinobryon
+9,cyclops,eudiaptomus
+9,dinobryon,dirt
+9,dinobryon,unknown_plankton
+9,fish,daphnia
+9,fish,daphnia_skins
+8,daphnia,diaphanosoma
