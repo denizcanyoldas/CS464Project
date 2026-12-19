@@ -2,7 +2,11 @@
 
 Bilkent University · CS 464 Machine Learning
 
-The team reports that the TA requested ZooLake after submission of the [Galaxy10 DECaLS proposal](references/SUBMITTED_GALAXY10_PROPOSAL.pdf). ZooLake is the current implementation target. Whether the final deliverable should include Galaxy10 as a second dataset remains open. See [research decisions and TA questions](DECISIONS.md).
+The team reports that the TA requested ZooLake after submission of the [Galaxy10 DECaLS proposal](references/SUBMITTED_GALAXY10_PROPOSAL.pdf). ZooLake is the current implementation target. See [research decisions and TA questions](DECISIONS.md).
+
+## Completion experiments
+
+See the [validation matrix, family selection protocol and reproduction commands](results/completion/README.md). The earlier milestones below document the source experiments.
 
 ## Progress milestone
 
@@ -97,7 +101,7 @@ The original archive is already present in this workspace. On a clean copy, down
 mkdir -p ../data/zoolake
 python -m zipfile -e ../data/eawag-zoolake.zip ../data/zoolake
 python -m zoolake audit
-python -m zoolake split
+python -m zoolake split --fold-map ../folds.csv
 MPLBACKEND=Agg python -m zoolake train --out artifacts/runs/reproduction-lr-s464
 python -m unittest discover -s tests -v
 ```

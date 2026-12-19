@@ -18,29 +18,13 @@ from torchvision.models import EfficientNet_V2_S_Weights, efficientnet_v2_s
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from zoolake.cnn import CHANNEL_MEAN, CHANNEL_STD, _tensor_view  # noqa: E402
+from zoolake.cnn import CHANNEL_MEAN, CHANNEL_STD, _tensor_view, build_deepnet  # noqa: E402
 from zoolake.images import load_canvas  # noqa: E402
 from zoolake.metrics import summarize  # noqa: E402
 
 
 EXPECTED_MEMBERSHIP = "686731c225aaa96ee13bcbeaf29035a3eee08541a2d15e59ee450d840e0e83fc"
 WEIGHTINGS = ("uniform", "average", "inverse")
-
-
-def build_deepnet(classes):
-    layers = []
-    for input_channels, output_channels in ((3, 16), (16, 24), (24, 32), (32, 48)):
-        layers.extend((
-            nn.Conv2d(input_channels, output_channels, 3, stride=2, padding=1, bias=False),
-            nn.BatchNorm2d(output_channels),
-            nn.SiLU(),
-            nn.Conv2d(output_channels, output_channels, 3, padding=1, bias=False),
-            nn.BatchNorm2d(output_channels),
-            nn.SiLU(),
-        ))
-    return nn.Sequential(
-        *layers, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(48, classes),
-    )
 
 
 def load_inputs(rows, root, labels, side):

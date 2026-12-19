@@ -44,7 +44,7 @@
 Use the audit summary to check the six files with conflicting duplicate labels. Then regenerate the split from the saved audit and compare it to the report’s manifest. Run this from the project folder with the environment activated. Use a fresh output path for another check.
 
 ```bash
-python -m zoolake split --out artifacts/mert-split-check
+python -m zoolake split --fold-map ../folds.csv --out artifacts/mert-split-check
 cmp artifacts/splits/splits.json artifacts/mert-split-check/splits.json
 ```
 

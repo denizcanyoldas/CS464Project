@@ -1,4 +1,4 @@
-"""Scratch CNN and EfficientNet-B0 with validation-selected checkpoints."""
+"""Scratch CNN, DeepNet and EfficientNet with validation-selected checkpoints."""
 
 from collections import Counter
 import json
@@ -74,7 +74,25 @@ def _block(in_channels, out_channels):
     )
 
 
+def build_deepnet(classes):
+    layers = []
+    for input_channels, output_channels in ((3, 16), (16, 24), (24, 32), (32, 48)):
+        layers.extend((
+            nn.Conv2d(input_channels, output_channels, 3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(output_channels),
+            nn.SiLU(),
+            nn.Conv2d(output_channels, output_channels, 3, padding=1, bias=False),
+            nn.BatchNorm2d(output_channels),
+            nn.SiLU(),
+        ))
+    return nn.Sequential(
+        *layers, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(48, classes),
+    )
+
+
 def build_model(name, classes, *, pretrained=False):
+    if name == "deepnet":
+        return build_deepnet(classes)
     if name == "scratch":
         return nn.Sequential(
             _block(3, 24),
@@ -84,6 +102,13 @@ def build_model(name, classes, *, pretrained=False):
             nn.Flatten(),
             nn.Linear(96, classes),
         )
+    if name == "efficientnet-v2-s":
+        from torchvision.models import EfficientNet_V2_S_Weights, efficientnet_v2_s
+
+        weights = EfficientNet_V2_S_Weights.IMAGENET1K_V1 if pretrained else None
+        model = efficientnet_v2_s(weights=weights)
+        model.classifier[1] = nn.Linear(model.classifier[1].in_features, classes)
+        return model
     if name == "efficientnet-b0":
         from torchvision.models import EfficientNet_B0_Weights, efficientnet_b0
 
@@ -139,6 +164,17 @@ def _balanced_weights(rows, labels, device):
     return torch.tensor([len(rows) / (len(labels) * support[label]) for label in labels], device=device)
 
 
+def loss_weights(rows, labels, device, scheme):
+    if scheme == "none":
+        return None
+    inverse = _balanced_weights(rows, labels, device)
+    if scheme == "average":
+        return (1 + inverse) / 2
+    if scheme == "balanced":
+        return inverse
+    raise ValueError(f"Unknown class weighting: {scheme}")
+
+
 def _loaders(train, validation, root, labels, config):
     seed, side = config["seed"], config["image_side"]
     cache = config["workers"] == 0
@@ -172,15 +208,17 @@ def train_cnn(model_name, train, validation, root, labels, config, out_dir):
     torch.manual_seed(config["seed"])
     torch.use_deterministic_algorithms(True, warn_only=True)
     torch.backends.cudnn.benchmark = False
-    if model_name == "efficientnet-b0" and config["image_side"] <= 32:
+    if model_name.startswith("efficientnet-") and config["image_side"] <= 32:
         batch = config["batch_size"]
         if batch == 1 or len(train) % batch == 1:
             raise ValueError("EfficientNet at this resolution needs at least two images per training batch for batch normalization.")
 
     train_loader, val_loader = _loaders(train, validation, root, labels, config)
-    model = build_model(model_name, len(labels), pretrained=model_name == "efficientnet-b0").to(device)
+    model = build_model(model_name, len(labels), pretrained=model_name.startswith("efficientnet-")).to(device)
+    if device.type == "cpu" and model_name.startswith("efficientnet-"):
+        model.to(memory_format=torch.channels_last)
     opt = torch.optim.AdamW(model.parameters(), lr=config["learning_rate"])
-    weight = _balanced_weights(train, labels, device) if config["class_weight"] == "balanced" else None
+    weight = loss_weights(train, labels, device, config["class_weight"])
     criterion = nn.CrossEntropyLoss(weight=weight)
     truth = [val_loader.dataset.index[row["label"]] for row in validation]
     best_score = -1.0

@@ -1,0 +1,60 @@
+[transfer]
+models = ["efficientnet-b0"]
+fractions = [10, 50]
+augmentations = ["none", "d4"]
+seeds = [464, 465, 466]
+epochs = 6
+image_side = 96
+batch_size = 64
+class_weight = "balanced"
+learning_rate = 0.001
+threads = 1
+workers = 0
+device = "cpu"
+tta = true
+
+# Matched end-to-end fine-tuning. The inverse B0 arm is already in transfer.
+[average]
+models = ["efficientnet-b0", "efficientnet-v2-s"]
+fractions = [10]
+augmentations = ["none"]
+seeds = [464]
+epochs = 6
+image_side = 96
+batch_size = 64
+class_weight = "average"
+learning_rate = 0.001
+threads = 1
+workers = 0
+device = "cpu"
+tta = false
+
+[inverse]
+models = ["efficientnet-v2-s"]
+fractions = [10]
+augmentations = ["none"]
+seeds = [464]
+epochs = 6
+image_side = 96
+batch_size = 64
+class_weight = "balanced"
+learning_rate = 0.001
+threads = 1
+workers = 0
+device = "cpu"
+tta = false
+
+[resolution]
+models = ["efficientnet-b0"]
+fractions = [10]
+augmentations = ["none"]
+seeds = [464]
+epochs = 6
+image_side = 128
+batch_size = 64
+class_weight = "balanced"
+learning_rate = 0.001
+threads = 1
+workers = 0
+device = "cpu"
+tta = false

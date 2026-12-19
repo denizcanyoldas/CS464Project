@@ -14,7 +14,7 @@ import tomllib
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from zoolake.__main__ import data_root, partitions, validate_files  # noqa: E402
+from zoolake.__main__ import partitions, validate_files, versions  # noqa: E402
 from zoolake.cnn_v2 import train_scratch_v2  # noqa: E402
 from zoolake.metrics import save_evaluation  # noqa: E402
 
@@ -98,7 +98,8 @@ def run_one(config, manifest, split_hash, root, output_root, seed, fraction, aug
             "training_images": len(training),
             "validation_images": len(validation),
             "fit_and_predict_seconds": elapsed,
-            "dataset_root": str(root),
+            "versions": versions(),
+            "metrics_sha256": file_sha256(output / "metrics.json"),
         }
         (output / "run.json").write_text(
             json.dumps(provenance, indent=2) + "\n", encoding="utf-8"

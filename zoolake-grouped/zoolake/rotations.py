@@ -111,7 +111,8 @@ def _predictor(model_path, settings, labels, device):
     def predict(canvases):
         rgb = torch.from_numpy(np.stack([np.asarray(image) for image in canvases]))
         batch = (rgb.permute(0, 3, 1, 2).float() / 255 - CHANNEL_MEAN) / CHANNEL_STD
-        return _predict(model, [(batch, None)], hardware, tta=False)["single"]
+        # Match the contiguous NCHW layout produced by the standard DataLoader.
+        return _predict(model, [(batch.contiguous(), None)], hardware, tta=False)["single"]
 
     return predict, str(hardware), nullcontext()
 

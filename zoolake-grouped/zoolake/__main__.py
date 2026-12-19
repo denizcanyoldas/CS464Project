@@ -14,7 +14,7 @@ import tomllib
 
 
 CLASSICAL = ("lr", "lr-morph", "svm", "svm-morph", "xgb", "xgb-morph")
-CNN = ("scratch", "efficientnet-b0")
+CNN = ("scratch", "deepnet", "efficientnet-b0", "efficientnet-v2-s")
 MODEL_FILES = {**dict.fromkeys(CLASSICAL, "model.joblib"), **dict.fromkeys(CNN, "checkpoint.pt")}
 
 
@@ -47,7 +47,7 @@ def make_parser():
     train.add_argument("--augment", choices=("none", "d4"))
     train.add_argument("--tta", action=argparse.BooleanOptionalAction)
     train.add_argument("--device", choices=("auto", "cpu", "mps", "cuda"))
-    train.add_argument("--class-weight", choices=("none", "balanced"))
+    train.add_argument("--class-weight", choices=("none", "balanced", "average"))
     for name in ("image-side", "threads", "epochs", "batch-size", "workers"):
         train.add_argument(f"--{name}", type=int)
     train.add_argument("--learning-rate", type=float)
@@ -109,6 +109,8 @@ def validated_settings(config, args):
             raise ValueError(f"{name} must be positive")
     if settings["image_side"] < 16 or settings["workers"] < 0:
         raise ValueError("image_side must be at least 16 and workers must be nonnegative")
+    if settings["model"] in CLASSICAL and settings["class_weight"] == "average":
+        raise ValueError("Averaged loss weights require a CNN.")
     return settings
 
 
@@ -186,6 +188,7 @@ def fit(args, config, split_path):
         model_file = MODEL_FILES[model]
         provenance = {
             "config": settings, "split_sha256": split_hash, "model_file": model_file,
+            "metrics_sha256": sha256(output / "metrics.json"),
             "model_sha256": sha256(output / model_file), "versions": versions(),
             "training_images": len(training), "validation_images": len(validation),
             "fit_and_predict_seconds": elapsed,

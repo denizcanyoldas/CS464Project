@@ -44,6 +44,8 @@ def complete(run, expected, split_hash):
         raise ValueError(f"Configuration differs for existing run {run}. Choose another output path.")
     if metrics["partition"] != "validation" or sha256(run / metadata["model_file"]) != metadata["model_sha256"]:
         raise ValueError(f"Existing run has inconsistent artifacts: {run}")
+    if "metrics_sha256" in metadata and sha256(run / "metrics.json") != metadata["metrics_sha256"]:
+        raise ValueError(f"Validation metrics changed for {run}")
     return True
 
 

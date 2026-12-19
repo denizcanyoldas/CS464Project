@@ -35,14 +35,14 @@ def class_maps(model, tensor, sample, targets):
     return logits.detach().softmax(1)[sample].cpu().numpy(), maps, list(activations.shape[-2:])
 
 
-def generate(run_dir, split, root, out):
+def generate(run_dir, split, root, out, minority_only=False):
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     manifest, split_hash = read_split(split)
     checkpoint = run_dir / "checkpoint.pt"
     if (meta["config"]["model"] != "efficientnet-b0" or split_hash != meta["split_sha256"]
             or sha256(checkpoint) != meta["model_sha256"]):
         raise ValueError("Expected the matching EfficientNet run, checkpoint and split.")
-    labels, _, validation, _ = partitions(manifest, meta["config"])
+    labels, _, validation, minority = partitions(manifest, meta["config"])
     with (run_dir / "predictions.csv").open(newline="", encoding="utf-8") as stream:
         rows = [r for r in csv.DictReader(stream) if r["mode"] == "single"]
     if [(r["path"], r["true_label"]) for r in rows] != [(r["path"], r["label"]) for r in validation]:
@@ -52,7 +52,16 @@ def generate(run_dir, split, root, out):
     ranking = sorted(counts, key=lambda key: (-counts[key], key))
     selected = ranking[:3]
     requested = ("eudiaptomus", "cyclops")
-    if requested in counts and requested not in selected:
+    if minority_only:
+        selected = []
+        used = set()
+        for pair in ranking:
+            if pair[0] in minority and pair[0] not in used:
+                selected.append(pair)
+                used.add(pair[0])
+                if len(selected) == 4:
+                    break
+    elif requested in counts and requested not in selected:
         selected.append(requested)
     if not selected:
         raise ValueError("No validation confusions to explain.")
@@ -101,7 +110,8 @@ def generate(run_dir, split, root, out):
                              true_probability=float(probabilities[targets[1]]), activation_grid=resolution,
                              rank=ranking.index((true_label,predicted_label))+1,
                              error_count=counts[(true_label,predicted_label)], true_label_support=truth_support[true_label]))
-    fig.suptitle("EfficientNet-B0 · validation errors", fontsize=18)
+    cohort = "minority validation errors" if minority_only else "validation errors"
+    fig.suptitle(f"EfficientNet-B0 · {cohort} · {state['image_side']} px", fontsize=16)
     fig.text(.5,.94,"Input image                 Grad-CAM for prediction                 Grad-CAM for true class",
              ha="center", fontsize=10)
     fig.text(.5,.023,"ZooLake / Kyathanahally et al. (2021), CC BY 4.0. Resized images and normalized class maps.",
@@ -121,5 +131,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("run","split","data-root","out"):
         parser.add_argument("--"+arg, type=Path, required=True)
+    parser.add_argument("--minority-only", action="store_true",
+                        help="Show frequent errors for up to four distinct minority labels.")
     args = parser.parse_args()
-    generate(args.run, args.split, args.data_root, args.out)
+    generate(args.run, args.split, args.data_root, args.out, args.minority_only)

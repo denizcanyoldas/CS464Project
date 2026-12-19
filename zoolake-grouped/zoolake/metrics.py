@@ -23,6 +23,7 @@ def summarize(labels, true_labels, predictions, minority):
         )
         scores[name] = {
             "macro_f1": float(f1.mean()),
+            "weighted_f1": float(np.average(f1, weights=support)),
             "accuracy": float(accuracy_score(truth, predicted)),
             "minority_macro_f1": float(f1[[label in minority for label in labels]].mean()),
             "per_class": {

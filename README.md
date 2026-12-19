@@ -15,6 +15,8 @@ The TA asked us to continue with ZooLake instead of the Galaxy10 DECaLS dataset 
 | [`zoolake-grouped/`](zoolake-grouped/README.md) | **Main project.** Grouped split, classical models, CNNs, rotation experiments, morphology features, progress report |
 | [`legacy-provider-split/`](legacy-provider-split/README.md) | First baseline on the provider split. Reference only |
 
-## Working on the project
+## Reproduction
 
-Start every task from `main` on its own branch, for example `kerem/imbalance`, and merge it back with a pull request. All experiments must use the shared split file once it is committed. Do not regenerate the split with the solver, because the solver can assign blocks differently on another machine.
+Use `main` as the canonical checkout. The team branches are retained for attribution. Use the [completion protocol](zoolake-grouped/results/completion/README.md) for the additional experiments, [historical holdout](zoolake-grouped/results/final-study/README.md) for the original frozen B0 score and [shared split](folds.csv) for every grouped run.
+
+From `zoolake-grouped`, restore the published folds with `python -m zoolake split --fold-map ../folds.csv` after the data audit. Re-solving the assignment can change the folds across machines. Run `python -m unittest discover -s tests -v` for the local checks.
