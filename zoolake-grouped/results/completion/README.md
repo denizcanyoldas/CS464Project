@@ -8,6 +8,23 @@ Run from `zoolake-grouped` using Python 3.12 and the packages in [requirements-c
 
 The validation tables include the archived 25% and 100% B0 replication and completed local runs. A missing row indicates an unavailable measurement. Weighted F1 uses the class support in the evaluated fold. The [96 px Grad-CAM examples](gradcam96/gradcam.png) explain four distinct minority-class errors for the 10% plain B0 run (seed 464). Each column of overlays uses its own normalization. The [case records](gradcam96/gradcam_cases.json) include the checkpoint hash, confidence and original feature grid. Source images by Kyathanahally et al. (2021), Eawag, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized with overlays.
 
+The [128 px Grad-CAM examples](gradcam/gradcam.png) follow the same rule on the larger B0 canvas. Its [activation grids](gradcam/gradcam_cases.json) are 4 × 4, compared with 3 × 3 at 96 px. Cases are selected separately for each model by error count and filename.
+
+### Matched validation runs
+
+All rows use seed 464 and one inference view. The two transfer networks use 10% of the training set and no augmentation. DeepNet uses the full fold and D4. The 64 px control is a new six-epoch fit with the same PyTorch version as the longer run.
+
+| Model | Side | Epochs | Loss weights | Macro-F1 | Minority F1 | Weighted F1 | Accuracy |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| B0 | 96 | 6 | Inverse | 0.3619 | 0.0778 | 0.4784 | 0.4807 |
+| B0 | 96 | 6 | Average | 0.4479 | 0.0993 | 0.7071 | 0.7119 |
+| V2-S | 96 | 6 | Inverse | 0.4323 | 0.0469 | 0.5874 | 0.5944 |
+| V2-S | 96 | 6 | Average | 0.5408 | 0.1048 | 0.7792 | 0.7799 |
+| B0 | 128 | 6 | Inverse | 0.4073 | 0.1054 | 0.5803 | 0.5651 |
+| DeepNet | 64 | 6 | Average | 0.4144 | 0.1226 | 0.6372 | 0.6409 |
+| DeepNet | 64 | 12 | Average | 0.5881 | 0.2752 | 0.7920 | 0.7892 |
+| DeepNet | 96 | 12 | Average | 0.5878 | 0.2411 | 0.7965 | 0.7967 |
+
 ## Validation protocol
 
 Use the shared three-minute folds. The portable SHA-256 for labels, decoded images, split membership and all nested subsets is `686731c225aaa96ee13bcbeaf29035a3eee08541a2d15e59ee450d840e0e83fc`. The nine minority labels come from the full training fold. Each checkpoint is selected by single-view validation macro-F1. All new comparisons below use 2,690 validation images.

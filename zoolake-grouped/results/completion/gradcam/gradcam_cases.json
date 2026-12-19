@@ -1,0 +1,63 @@
+{
+  "partition": "validation",
+  "mode": "single",
+  "checkpoint_sha256": "ec758284d9e7551cb0c4a8f861f2186aca97f63f3f6c4df24aa711b072512f84",
+  "examples": [
+    {
+      "path": "data/zooplankton_0p5x/polyarthra/training_data/SPC-EAWAG-0P5X-1555333458616499-2238945074747-002489-010-3050-1924-48-72.jpeg",
+      "true_label": "polyarthra",
+      "predicted_label": "brachionus",
+      "predicted_probability": 0.3103908598423004,
+      "true_probability": 0.05328897759318352,
+      "activation_grid": [
+        4,
+        4
+      ],
+      "rank": 41,
+      "error_count": 7,
+      "true_label_support": 14
+    },
+    {
+      "path": "data/zooplankton_0p5x/bosmina/training_data/SPC-EAWAG-0P5X-1538352215721322-4034758762738-002059-054-1534-1484-160-128.jpeg",
+      "true_label": "bosmina",
+      "predicted_label": "asplanchna",
+      "predicted_probability": 0.27209076285362244,
+      "true_probability": 0.24036291241645813,
+      "activation_grid": [
+        4,
+        4
+      ],
+      "rank": 50,
+      "error_count": 5,
+      "true_label_support": 14
+    },
+    {
+      "path": "data/zooplankton_0p5x/keratella_cochlearis/training_data/SPC-EAWAG-0P5X-1557925734372587-4831182438565-005249-000-408-2522-40-56.jpeg",
+      "true_label": "keratella_cochlearis",
+      "predicted_label": "rotifers",
+      "predicted_probability": 0.254058301448822,
+      "true_probability": 0.13737840950489044,
+      "activation_grid": [
+        4,
+        4
+      ],
+      "rank": 56,
+      "error_count": 5,
+      "true_label_support": 12
+    },
+    {
+      "path": "data/zooplankton_0p5x/unknown_plankton/training_data/SPC-EAWAG-0P5X-1555333511581072-2238998079153-003019-003-2604-2498-92-76.jpeg",
+      "true_label": "unknown_plankton",
+      "predicted_label": "aphanizomenon",
+      "predicted_probability": 0.2114153653383255,
+      "true_probability": 0.08221065998077393,
+      "activation_grid": [
+        4,
+        4
+      ],
+      "rank": 69,
+      "error_count": 4,
+      "true_label_support": 14
+    }
+  ]
+}
