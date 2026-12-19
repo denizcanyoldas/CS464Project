@@ -1,0 +1,35 @@
+{
+  "config": {
+    "model": "lr-morph",
+    "seed": 464,
+    "fraction": 100,
+    "augment": "none",
+    "tta": false,
+    "image_side": 128,
+    "class_weight": "balanced",
+    "regularization_c": 1.0,
+    "threads": 1,
+    "epochs": 6,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "device": "auto",
+    "workers": 0
+  },
+  "split_sha256": "8a4b868b5a099eafdeb59da5984a6835ed6723a860e8a241e8f42396ad748a03",
+  "model_file": "model.joblib",
+  "model_sha256": "46624185b4324306a208e97f2cbefa88287982a8f6d9144a594624714b4af8c5",
+  "versions": {
+    "python": "3.12.14",
+    "machine": "x86_64",
+    "numpy": "2.2.5",
+    "Pillow": "11.2.1",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.1",
+    "torch": "2.10.0+cpu",
+    "torchvision": "0.25.0+cpu"
+  },
+  "training_images": 12556,
+  "validation_images": 2690,
+  "fit_and_predict_seconds": 40.17697043300001
+}

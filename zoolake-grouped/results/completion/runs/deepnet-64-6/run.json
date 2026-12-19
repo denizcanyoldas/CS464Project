@@ -1,0 +1,36 @@
+{
+  "config": {
+    "model": "deepnet",
+    "fraction": 100,
+    "seed": 464,
+    "augment": "d4",
+    "class_weight": "average",
+    "tta": false,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "scheduler": "cosine",
+    "device": "cpu",
+    "threads": 1,
+    "image_side": 64,
+    "epochs": 6
+  },
+  "split_sha256": "8a4b868b5a099eafdeb59da5984a6835ed6723a860e8a241e8f42396ad748a03",
+  "model_file": "checkpoint.pt",
+  "model_sha256": "af825b21e2fc8377a245b83b47eebb92bd97400465b77ff96cec2ff009634003",
+  "versions": {
+    "python": "3.12.14",
+    "machine": "x86_64",
+    "numpy": "2.2.5",
+    "Pillow": "11.2.1",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.1",
+    "torch": "2.10.0+cpu",
+    "torchvision": "0.25.0+cpu"
+  },
+  "metrics_sha256": "98e5ccb8001ed584c519c081b6bb9c892fb42066c126d08138f41c483ecaabb8",
+  "training_images": 12556,
+  "validation_images": 2690,
+  "fit_and_predict_seconds": 94.76749767499999
+}

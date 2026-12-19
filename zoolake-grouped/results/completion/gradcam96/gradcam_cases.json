@@ -1,0 +1,63 @@
+{
+  "partition": "validation",
+  "mode": "single",
+  "checkpoint_sha256": "fc6aa511f88e395d3549c61aedc4a6e7bde54aa88eb3dda4fd0bd5696f2b3384",
+  "examples": [
+    {
+      "path": "data/zooplankton_0p5x/polyarthra/training_data/SPC-EAWAG-0P5X-1555333386639658-2238873068761-001769-036-1854-852-36-72.jpeg",
+      "true_label": "polyarthra",
+      "predicted_label": "keratella_quadrata",
+      "predicted_probability": 0.7454951405525208,
+      "true_probability": 0.005448496900498867,
+      "activation_grid": [
+        3,
+        3
+      ],
+      "rank": 43,
+      "error_count": 7,
+      "true_label_support": 14
+    },
+    {
+      "path": "data/zooplankton_0p5x/keratella_cochlearis/training_data/SPC-EAWAG-0P5X-1557925734372587-4831182438565-005249-000-408-2522-40-56.jpeg",
+      "true_label": "keratella_cochlearis",
+      "predicted_label": "keratella_quadrata",
+      "predicted_probability": 0.664426326751709,
+      "true_probability": 0.14823144674301147,
+      "activation_grid": [
+        3,
+        3
+      ],
+      "rank": 55,
+      "error_count": 5,
+      "true_label_support": 12
+    },
+    {
+      "path": "data/zooplankton_0p5x/unknown_plankton/training_data/SPC-EAWAG-0P5X-1555333413533217-2238900071006-002039-044-1530-212-28-104.jpeg",
+      "true_label": "unknown_plankton",
+      "predicted_label": "aphanizomenon",
+      "predicted_probability": 0.6185954809188843,
+      "true_probability": 0.013940352946519852,
+      "activation_grid": [
+        3,
+        3
+      ],
+      "rank": 76,
+      "error_count": 4,
+      "true_label_support": 14
+    },
+    {
+      "path": "data/zooplankton_0p5x/bosmina/training_data/SPC-EAWAG-0P5X-1538352185713005-4034728760244-001759-034-2326-1972-132-68.jpeg",
+      "true_label": "bosmina",
+      "predicted_label": "unknown_plankton",
+      "predicted_probability": 0.27331313490867615,
+      "true_probability": 0.01132534071803093,
+      "activation_grid": [
+        3,
+        3
+      ],
+      "rank": 98,
+      "error_count": 2,
+      "true_label_support": 14
+    }
+  ]
+}

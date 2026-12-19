@@ -2,6 +2,12 @@
 
 Run from `zoolake-grouped` using Python 3.12 and the packages in [requirements-cnn.txt](../../requirements-cnn.txt). Extract the [verified archive](../../ZOOLAKE_DATASET_NOTES.md) under `../data/zoolake` so it contains `data/`. The large provider pickle can be skipped. Use a fresh local output directory when reproducing a published run.
 
+## Files
+
+[Run scores](validation.csv) · [Precision, recall, F1 and support by class](per_class.csv) · [Settings, epoch histories and confusion matrices](runs/) · [Split identity](split_identity.json)
+
+The validation tables include the archived 25% and 100% B0 replication and completed local runs. A missing row indicates an unavailable measurement. Weighted F1 uses the class support in the evaluated fold. The [96 px Grad-CAM examples](gradcam96/gradcam.png) explain four distinct minority-class errors for the 10% plain B0 run (seed 464). Each column of overlays uses its own normalization. The [case records](gradcam96/gradcam_cases.json) include the checkpoint hash, confidence and original feature grid. Source images by Kyathanahally et al. (2021), Eawag, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized with overlays.
+
 ## Validation protocol
 
 Use the shared three-minute folds. The portable SHA-256 for labels, decoded images, split membership and all nested subsets is `686731c225aaa96ee13bcbeaf29035a3eee08541a2d15e59ee450d840e0e83fc`. The nine minority labels come from the full training fold. Each checkpoint is selected by single-view validation macro-F1. All new comparisons below use 2,690 validation images.
@@ -39,7 +45,12 @@ python scripts/run_final_study.py transfer average inverse resolution \
   --study configs/completion.toml --out artifacts/completion
 python scripts/extend_scratch.py
 python scripts/extend_deepnet.py
+python scripts/collect_completion.py
 python scripts/minority_errors.py
+python report/validation_gradcam.py --minority-only \
+  --run artifacts/completion/transfer-efficientnet-b0-f10-none-s464 \
+  --split artifacts/splits/splits.json --data-root ../data/zoolake \
+  --out results/completion/gradcam96
 python report/validation_gradcam.py --minority-only \
   --run artifacts/completion/resolution-efficientnet-b0-f10-none-s464 \
   --split artifacts/splits/splits.json --data-root ../data/zoolake \
