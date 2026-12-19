@@ -19,7 +19,7 @@ All four rows use the same 2,691 images. The B0 row reuses the original evaluati
 
 [Run scores](validation.csv) · [Precision, recall, F1 and support by class](per_class.csv) · [Settings, epoch histories and confusion matrices](runs/) · [Split identity](split_identity.json)
 
-The validation tables include the archived 25% and 100% B0 replication and completed local runs. A missing row indicates an unavailable measurement. Weighted F1 uses the class support in the evaluated fold. The [96 px Grad-CAM examples](gradcam96/gradcam.png) explain four distinct minority-class errors for the 10% plain B0 run (seed 464). Each column of overlays uses its own normalization. The [case records](gradcam96/gradcam_cases.json) include the checkpoint hash, confidence and original feature grid. Source images by Kyathanahally et al. (2021), Eawag, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized with overlays.
+The validation tables cover 29 new fits and 12 archived B0 fits, for 73 scores across the available inference views. Weighted F1 uses the class support in the evaluated fold. The [96 px Grad-CAM examples](gradcam96/gradcam.png) explain four distinct minority-class errors for the 10% plain B0 run (seed 464). Each column of overlays uses its own normalization. The [case records](gradcam96/gradcam_cases.json) include the checkpoint hash, confidence and original feature grid. Source images by Kyathanahally et al. (2021), Eawag, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized with overlays.
 
 The [128 px Grad-CAM examples](gradcam/gradcam.png) follow the same rule on the larger B0 canvas. Its [activation grids](gradcam/gradcam_cases.json) are 4 × 4, compared with 3 × 3 at 96 px. Cases are selected separately for each model by error count and filename.
 
@@ -44,6 +44,12 @@ All rows use seed 464 and one inference view. The two transfer networks use 10% 
 | DeepNet | 64 | 12 | Average | 0.5881 | 0.2752 | 0.7920 | 0.7892 |
 | DeepNet | 96 | 12 | Average | 0.5878 | 0.2411 | 0.7965 | 0.7967 |
 
+### Extended schedules
+
+The [eight paired Scratch CNN v2 comparisons](scratch_comparison.csv) show both caps, selected epochs and scores. Six of eight single-view macro-F1 scores rose. The archived 50-epoch fits used CUDA and the fresh 60-epoch fits used CPU. The pairs were selected because the first fits exhausted their schedules.
+
+At 10% with D4 training and seed 464, B0 scored 0.4283 after six epochs and 0.4605 with the twelve-epoch schedule (best epoch 10). Minority macro-F1 went from 0.1868 to 0.1313. These are single-view validation results.
+
 ## Validation protocol
 
 Use the shared three-minute folds. The portable SHA-256 for labels, decoded images, split membership and all nested subsets is `686731c225aaa96ee13bcbeaf29035a3eee08541a2d15e59ee450d840e0e83fc`. The nine minority labels come from the full training fold. Each checkpoint is selected by single-view validation macro-F1. All new comparisons below use 2,690 validation images.
@@ -52,6 +58,7 @@ Use the shared three-minute folds. The portable SHA-256 for labels, decoded imag
 | --- | --- |
 | B0 replication | Complete the [25% and 100% grid](../efficientnet-replication/README.md) with 10% and 50%, seeds 464–466, plain and D4 training, single and D4 inference. Keep 96 px, six epochs, batch 64, AdamW at 0.001 and inverse weights. The new runs use CPU and the archived ones use Metal. |
 | Matched transfer | Fine-tune **all layers** of both ImageNet B0 and V2-S on the same 1,256 rows, seed 464, 96 px, no augmentation. Compare inverse weights to the average of uniform and inverse, holding optimizer, epochs, batches and single-view inference fixed. Use the replication B0 control once. The older [V2-S pilot](../imbalance/README.md) used a frozen backbone. |
+| Longer D4 training | Compare 6 vs 12 B0 epochs with D4 augmentation at 10%, seed 464 and single-view validation. |
 | B0 resolution | Repeat the single-view 10% B0 control at 128 px, keeping the other training settings fixed. |
 | Scratch v2 | Refit the eight [capped runs](../../artifacts/scratch-v2-final/experiment_summary.csv) with a 60-epoch cosine schedule, patience six and minimum gain 0.0001. The archived weights and optimizer states are unavailable. These are fresh fits, so the cosine trajectory changes from the start. |
 | DeepNet | Full training fold, seed 464, D4, averaged loss, single view. Compare 6 vs 12 epochs at 64 px, then 64 vs 96 px at 12 epochs. Refit the six-epoch control in the same environment. |
@@ -77,11 +84,12 @@ The test fold was already scored for B0. The additional scores are a follow-up o
 python -m zoolake audit
 python -m zoolake split --fold-map ../folds.csv
 python -m zoolake train --model lr-morph --threads 1 --out artifacts/completion/lr-morph
-python scripts/run_final_study.py transfer average inverse resolution \
+python scripts/run_final_study.py transfer average inverse resolution long \
   --study configs/completion.toml --out artifacts/completion
 python scripts/extend_scratch.py
 python scripts/extend_deepnet.py
 python scripts/collect_completion.py
+python scripts/compare_scratch.py
 python scripts/minority_errors.py
 python report/validation_gradcam.py --minority-only \
   --run artifacts/completion/transfer-efficientnet-b0-f10-none-s464 \

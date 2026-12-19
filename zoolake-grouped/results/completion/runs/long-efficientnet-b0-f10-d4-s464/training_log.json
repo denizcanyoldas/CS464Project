@@ -1,0 +1,84 @@
+{
+  "device": "cpu",
+  "best_epoch": 10,
+  "selection_metric": "single_view_validation_macro_f1",
+  "class_weight": "balanced",
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 3.1682638180483678,
+      "validation_macro_f1": 0.18720560936218686,
+      "seconds": 77.00847682400126
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.278456572514431,
+      "validation_macro_f1": 0.28108290949583814,
+      "seconds": 64.35645852900052
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.863652126044984,
+      "validation_macro_f1": 0.15195794847172261,
+      "seconds": 65.62035741699947
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.5249069116677447,
+      "validation_macro_f1": 0.3119954226507984,
+      "seconds": 65.61390350100191
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.3023428947302946,
+      "validation_macro_f1": 0.3876569475923813,
+      "seconds": 65.66232039999886
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.2173239349559615,
+      "validation_macro_f1": 0.428270992577477,
+      "seconds": 68.35272144900227
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.1035541121367436,
+      "validation_macro_f1": 0.21685759579827857,
+      "seconds": 64.54043201099921
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.037712728901274,
+      "validation_macro_f1": 0.29486655679443097,
+      "seconds": 68.20883071800199
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.9414327827988157,
+      "validation_macro_f1": 0.36571331396507006,
+      "seconds": 67.71042263100026
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.7929284648530802,
+      "validation_macro_f1": 0.4605303965371291,
+      "seconds": 69.43666118100009
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.6678873535933768,
+      "validation_macro_f1": 0.44112529823693003,
+      "seconds": 69.82263383900136
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.5470919274980095,
+      "validation_macro_f1": 0.27330324574614884,
+      "seconds": 63.21470480899734
+    }
+  ],
+  "inference_timing": {
+    "images": 2690,
+    "single_forward_seconds": 20.397056816007535
+  }
+}

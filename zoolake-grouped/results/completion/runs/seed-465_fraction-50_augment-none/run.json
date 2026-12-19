@@ -1,0 +1,39 @@
+{
+  "experiment": "scratch-cnn-v2",
+  "config": {
+    "model": "scratch",
+    "seed": 465,
+    "fraction": 50,
+    "augment": "none",
+    "tta": true,
+    "image_side": 96,
+    "class_weight": "balanced",
+    "threads": 1,
+    "epochs": 60,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "device": "cpu",
+    "workers": 0,
+    "patience": 6,
+    "min_delta": 0.0001
+  },
+  "split_sha256": "8a4b868b5a099eafdeb59da5984a6835ed6723a860e8a241e8f42396ad748a03",
+  "model_file": "checkpoint.pt",
+  "model_sha256": "93bdc4818709cad062790632b0dab0da66c7dc907133c9df66b1a77bc484f7c6",
+  "training_images": 6278,
+  "validation_images": 2690,
+  "fit_and_predict_seconds": 2379.0222004630014,
+  "versions": {
+    "python": "3.12.14",
+    "machine": "x86_64",
+    "numpy": "2.2.5",
+    "Pillow": "11.2.1",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.1",
+    "torch": "2.10.0+cpu",
+    "torchvision": "0.25.0+cpu"
+  },
+  "metrics_sha256": "b9363fea1437658c6f512dc4b76d4ff47424e1a696bfe01decaec19b7e464a5d"
+}

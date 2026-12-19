@@ -25,6 +25,6 @@ The grouped study uses 12,556 training, 2,690 validation and 2,691 holdout image
 
 ## Reproduction
 
-Use `main` as the canonical checkout. The team branches are retained for attribution. Use the [completion protocol](zoolake-grouped/results/completion/README.md) for the additional experiments, [historical holdout](zoolake-grouped/results/final-study/README.md) for the original frozen B0 score and [shared split](folds.csv) for every grouped run.
+Use `main` as the canonical checkout. The merged team commits remain in the history of `main`. Use the [completion protocol](zoolake-grouped/results/completion/README.md) for the additional experiments, [historical holdout](zoolake-grouped/results/final-study/README.md) for the original frozen B0 score and [shared split](folds.csv) for every grouped run.
 
 From `zoolake-grouped`, restore the published folds with `python -m zoolake split --fold-map ../folds.csv` after the data audit. Re-solving the assignment can change the folds across machines. Run `python -m unittest discover -s tests -v` for the local checks.

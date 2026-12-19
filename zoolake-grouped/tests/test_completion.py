@@ -46,6 +46,40 @@ class CompletionTests(unittest.TestCase):
             self.assertEqual({k: v for k, v in run.items() if k not in ("class_weight", "model", "tta")},
                              {k: v for k, v in matched[0].items() if k not in ("class_weight", "model", "tta")})
 
+    def test_d4_schedule_changes_only_the_cap_before_single_view_scoring(self):
+        from run_final_study import read_toml, stage_runs
+        plan = read_toml(ROOT / "configs/completion.toml")
+        regular = next(cfg for _, cfg in stage_runs("transfer", plan["transfer"], {}, None)
+                       if cfg["fraction"] == 10 and cfg["seed"] == 464 and cfg["augment"] == "d4")
+        [(name, long)] = stage_runs("long", plan["long"], {}, None)
+        self.assertEqual(long, dict(regular, epochs=12, tta=False))
+
+    def test_holdout_exports_match_frozen_runs(self):
+        import csv
+        from collect_completion import read_json, scores, sha256
+        results = ROOT / "results/completion"
+        with (results / "holdout.csv").open() as source:
+            summary = {row["family"]: row for row in csv.DictReader(source)}
+        self.assertEqual(set(summary), {"classical", "scratch", "deepnet", "transfer"})
+        for family, row in summary.items():
+            if family == "transfer":
+                test = ROOT / "results/final-study/test"
+                lock = read_json(test.parent / "selection.json")
+            else:
+                test = results / "test" / family
+                lock = read_json(results / "selections" / (family + ".json"))
+                chosen = lock["chosen"]
+                folder = results / "runs" / Path(chosen["run"]).name
+                self.assertEqual(sha256(folder / chosen["model_file"]), chosen["model_sha256"])
+                self.assertEqual(sha256(folder / "metrics.json"), chosen["metrics_sha256"])
+            self.assertEqual(lock["chosen"]["model_sha256"], row["model_sha256"])
+            metrics = read_json(test / "test_metrics.json")
+            self.assertEqual(metrics["partition"], "test")
+            self.assertEqual(metrics["n_eval"], 2691)
+            self.assertEqual(set(metrics["views"]), {row["view"]})
+            for metric, value in scores(metrics, row["view"]).items():
+                self.assertAlmostEqual(value, float(row[metric]), places=10)
+
     @unittest.skipUnless(find_spec("torch"), "PyTorch is optional")
     def test_capped_scratch_conditions(self):
         from extend_scratch import capped_runs

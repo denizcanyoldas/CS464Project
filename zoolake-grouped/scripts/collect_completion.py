@@ -103,8 +103,8 @@ def collect(runs, split, out, partial=False):
     paths.extend((p, False) for p in sorted(runs.glob("deepnet-*")))
     paths.extend((p, False) for p in sorted((runs / "scratch").glob("seed-*")))
     paths.append((runs / "lr-morph", False))
-    if not partial and len(paths) != 40:
-        raise ValueError("Expected 12 archived and 28 new fits.")
+    if not partial and len(paths) != 41:
+        raise ValueError("Expected 12 archived and 29 new fits.")
     summary, details = [], []
     for path, archived in paths:
         meta = read_json(path / "run.json")

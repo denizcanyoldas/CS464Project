@@ -58,3 +58,19 @@ threads = 1
 workers = 0
 device = "cpu"
 tta = false
+
+# Match the six-epoch B0 D4 control at 10% and double only the schedule.
+[long]
+models = ["efficientnet-b0"]
+fractions = [10]
+augmentations = ["d4"]
+seeds = [464]
+epochs = 12
+image_side = 96
+batch_size = 64
+class_weight = "balanced"
+learning_rate = 0.001
+threads = 1
+workers = 0
+device = "cpu"
+tta = false
