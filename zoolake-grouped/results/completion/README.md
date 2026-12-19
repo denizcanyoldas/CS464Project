@@ -10,6 +10,12 @@ The validation tables include the archived 25% and 100% B0 replication and compl
 
 The [128 px Grad-CAM examples](gradcam/gradcam.png) follow the same rule on the larger B0 canvas. Its [activation grids](gradcam/gradcam_cases.json) are 4 × 4, compared with 3 × 3 at 96 px. Cases are selected separately for each model by error count and filename.
 
+### EfficientNet-B0 learning curves
+
+The [four-budget comparison](b0_summary.csv) includes 24 fits and 48 validation scores. Each marker averages the same three seeds. Error bars indicate sample standard deviation on the fixed split. The 10% and 50% runs used a CPU, while the archived 25% and 100% runs used Metal.
+
+![B0 learning curves for single and D4 inference](learning_curves.png)
+
 ### Matched validation runs
 
 All rows use seed 464 and one inference view. The two transfer networks use 10% of the training set and no augmentation. DeepNet uses the full fold and D4. The 64 px control is a new six-epoch fit with the same PyTorch version as the longer run.
