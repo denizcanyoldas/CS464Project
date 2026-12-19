@@ -1,0 +1,49 @@
+{
+  "device": "cpu",
+  "best_epoch": 6,
+  "selection_metric": "single_view_validation_macro_f1",
+  "class_weight": "balanced",
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 3.0944338270053744,
+      "validation_macro_f1": 0.22220114187547932,
+      "seconds": 39.98290350199977
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.1446743132961785,
+      "validation_macro_f1": 0.18067246261211542,
+      "seconds": 41.14847705400007
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.640586707242735,
+      "validation_macro_f1": 0.30271201300218215,
+      "seconds": 43.34433281199972
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.4985970661139032,
+      "validation_macro_f1": 0.41902243144387685,
+      "seconds": 35.415628491999996
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.5726077328821657,
+      "validation_macro_f1": 0.3367608290809958,
+      "seconds": 35.5822385270003
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.1551596283153365,
+      "validation_macro_f1": 0.47521362947826074,
+      "seconds": 35.92250587399985
+    }
+  ],
+  "inference_timing": {
+    "images": 2690,
+    "single_forward_seconds": 11.309905277000325,
+    "d4_forward_seconds": 90.158408839
+  }
+}

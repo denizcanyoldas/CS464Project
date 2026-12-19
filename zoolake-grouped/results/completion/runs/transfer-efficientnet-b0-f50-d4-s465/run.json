@@ -1,0 +1,36 @@
+{
+  "config": {
+    "model": "efficientnet-b0",
+    "seed": 465,
+    "fraction": 50,
+    "augment": "d4",
+    "tta": true,
+    "image_side": 96,
+    "class_weight": "balanced",
+    "regularization_c": 1.0,
+    "threads": 1,
+    "epochs": 6,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "device": "cpu",
+    "workers": 0
+  },
+  "split_sha256": "8a4b868b5a099eafdeb59da5984a6835ed6723a860e8a241e8f42396ad748a03",
+  "model_file": "checkpoint.pt",
+  "metrics_sha256": "2098bda7206400fc2b43dcdc951b432e06e9f091e9ff92c57429c4d458abf7fe",
+  "model_sha256": "3a1a60344dbde788072b616f147ae9b7f8d0b6ea2de5a84ac4244f62bc8b9360",
+  "versions": {
+    "python": "3.12.14",
+    "machine": "x86_64",
+    "numpy": "2.2.5",
+    "Pillow": "11.2.1",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.1",
+    "torch": "2.10.0+cpu",
+    "torchvision": "0.25.0+cpu"
+  },
+  "training_images": 6278,
+  "validation_images": 2690,
+  "fit_and_predict_seconds": 1083.6428056710001
+}
