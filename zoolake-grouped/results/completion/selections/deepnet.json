@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "selection_rule": "Highest saved validation macro-F1, then single view, then run name and path.",
+  "seed": 464,
+  "training_fraction": 100,
+  "split_sha256": "8a4b868b5a099eafdeb59da5984a6835ed6723a860e8a241e8f42396ad748a03",
+  "candidates": [
+    {
+      "run": "../completion/deepnet-64-12",
+      "model": "deepnet",
+      "model_file": "checkpoint.pt",
+      "model_sha256": "73895c7d76f32ae8115a5f1c737459dcc07953df6e9c6896a171cd0d1cf18492",
+      "run_sha256": "4db6423be3b251aa2cfc8d51f68d18ff67f4d274ec38368278915c5023ececce",
+      "metrics_sha256": "9b8f2262d412620ccb92a93bdbc42324ba6485ce8ceefda997e9910aed65795a",
+      "training_log_sha256": "deee20eef90dd2b4368394227a9b361bd9b0e1d8459f514d2286faf9573b5a69",
+      "device": "cpu",
+      "validation_macro_f1": {
+        "single": 0.5881206524724629
+      }
+    },
+    {
+      "run": "../completion/deepnet-64-6",
+      "model": "deepnet",
+      "model_file": "checkpoint.pt",
+      "model_sha256": "af825b21e2fc8377a245b83b47eebb92bd97400465b77ff96cec2ff009634003",
+      "run_sha256": "b061ee52b5a2de49e381f3000656bca2e856f4790673a98c2b6c1bde7c7c2192",
+      "metrics_sha256": "98e5ccb8001ed584c519c081b6bb9c892fb42066c126d08138f41c483ecaabb8",
+      "training_log_sha256": "41aecb217a3c5de6b845641cdfe8dde25e75fbc75d7e527aa67967bcf0b56fa6",
+      "device": "cpu",
+      "validation_macro_f1": {
+        "single": 0.41437566215798755
+      }
+    },
+    {
+      "run": "../completion/deepnet-96-12",
+      "model": "deepnet",
+      "model_file": "checkpoint.pt",
+      "model_sha256": "ff30628b51b860372815d401098d8d1fa48ebf1909a639a3a70a92a832925329",
+      "run_sha256": "3f6da0bbdbc4ad19b2c90cd2bfc2c8826206683815d93c5157c3597e33363505",
+      "metrics_sha256": "fc5f8b2ca7e3db27149384535def7cd664b1ff02c5e7bdee0f9df2837c31c07e",
+      "training_log_sha256": "b16e8a12fe01cca504289289febf9fcb1c10fe7a6d215ec22c811cd3070fbe8e",
+      "device": "cpu",
+      "validation_macro_f1": {
+        "single": 0.5878133103688992
+      }
+    }
+  ],
+  "chosen": {
+    "run": "../completion/deepnet-64-12",
+    "model": "deepnet",
+    "model_file": "checkpoint.pt",
+    "model_sha256": "73895c7d76f32ae8115a5f1c737459dcc07953df6e9c6896a171cd0d1cf18492",
+    "run_sha256": "4db6423be3b251aa2cfc8d51f68d18ff67f4d274ec38368278915c5023ececce",
+    "metrics_sha256": "9b8f2262d412620ccb92a93bdbc42324ba6485ce8ceefda997e9910aed65795a",
+    "training_log_sha256": "deee20eef90dd2b4368394227a9b361bd9b0e1d8459f514d2286faf9573b5a69",
+    "device": "cpu",
+    "validation_macro_f1": {
+      "single": 0.5881206524724629
+    },
+    "evaluation_view": "single",
+    "chosen_validation_macro_f1": 0.5881206524724629
+  }
+}

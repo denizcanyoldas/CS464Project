@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "selection_rule": "Highest saved validation macro-F1, then single view, then run name and path.",
+  "seed": 464,
+  "training_fraction": 100,
+  "split_sha256": "8a4b868b5a099eafdeb59da5984a6835ed6723a860e8a241e8f42396ad748a03",
+  "candidates": [
+    {
+      "run": "../completion/scratch/seed-464_fraction-100_augment-d4",
+      "model": "scratch",
+      "model_file": "checkpoint.pt",
+      "model_sha256": "502d6e4352c2051a69022f5f3ee4baf46534fc27d06ce792f21feaa986ca1c65",
+      "run_sha256": "c6172072205806e8e688671cdb213852d2e59e266a38e03843cf091dad1fdc5f",
+      "metrics_sha256": "1fb653db13bd387da1e7f6a91bbb735a7dd2cee6ca3ea9e55b0bda678a118256",
+      "training_log_sha256": "3acbc1b5ee9c091301a4d5672f14b0b0fde5fe04d91a42e8c3c05f83d1784029",
+      "device": "cpu",
+      "validation_macro_f1": {
+        "d4": 0.6166212101602631,
+        "single": 0.6169204587041319
+      }
+    },
+    {
+      "run": "../completion/scratch/seed-464_fraction-100_augment-none",
+      "model": "scratch",
+      "model_file": "checkpoint.pt",
+      "model_sha256": "455b6d26931add1485014ac20704b96eeaabca422ae5000b10282561b5064e1c",
+      "run_sha256": "8af2c32ff805e230234c52e893e7adad5dab45c4f0bc82e0e433cd382c5ed661",
+      "metrics_sha256": "203c26699ec72f032bb2ba1a559c6a13dba2e09035f88c30d4c31a6b5d97aaec",
+      "training_log_sha256": "3168e02c278de999d2780733c07b6d392d3c153226895d0da0c0ebed89451dbf",
+      "device": "cpu",
+      "validation_macro_f1": {
+        "d4": 0.623453764498015,
+        "single": 0.6234570939031342
+      }
+    }
+  ],
+  "chosen": {
+    "run": "../completion/scratch/seed-464_fraction-100_augment-none",
+    "model": "scratch",
+    "model_file": "checkpoint.pt",
+    "model_sha256": "455b6d26931add1485014ac20704b96eeaabca422ae5000b10282561b5064e1c",
+    "run_sha256": "8af2c32ff805e230234c52e893e7adad5dab45c4f0bc82e0e433cd382c5ed661",
+    "metrics_sha256": "203c26699ec72f032bb2ba1a559c6a13dba2e09035f88c30d4c31a6b5d97aaec",
+    "training_log_sha256": "3168e02c278de999d2780733c07b6d392d3c153226895d0da0c0ebed89451dbf",
+    "device": "cpu",
+    "validation_macro_f1": {
+      "d4": 0.623453764498015,
+      "single": 0.6234570939031342
+    },
+    "evaluation_view": "single",
+    "chosen_validation_macro_f1": 0.6234570939031342
+  }
+}

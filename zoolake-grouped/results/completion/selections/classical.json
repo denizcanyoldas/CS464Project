@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "selection_rule": "Highest saved validation macro-F1, then single view, then run name and path.",
+  "seed": 464,
+  "training_fraction": 100,
+  "split_sha256": "8a4b868b5a099eafdeb59da5984a6835ed6723a860e8a241e8f42396ad748a03",
+  "candidates": [
+    {
+      "run": "../completion/lr-morph",
+      "model": "lr-morph",
+      "model_file": "model.joblib",
+      "model_sha256": "46624185b4324306a208e97f2cbefa88287982a8f6d9144a594624714b4af8c5",
+      "run_sha256": "191682c3b24146c810a0963d605f8f253a0e8f3828924bd84dc4c8426ae8e991",
+      "metrics_sha256": "b5e34692df3e53c2e0136b6a7eaefe0ac17917ff6607d72045f68ed9eb94b6f8",
+      "training_log_sha256": null,
+      "device": "cpu",
+      "validation_macro_f1": {
+        "single": 0.6332592227151803
+      }
+    }
+  ],
+  "chosen": {
+    "run": "../completion/lr-morph",
+    "model": "lr-morph",
+    "model_file": "model.joblib",
+    "model_sha256": "46624185b4324306a208e97f2cbefa88287982a8f6d9144a594624714b4af8c5",
+    "run_sha256": "191682c3b24146c810a0963d605f8f253a0e8f3828924bd84dc4c8426ae8e991",
+    "metrics_sha256": "b5e34692df3e53c2e0136b6a7eaefe0ac17917ff6607d72045f68ed9eb94b6f8",
+    "training_log_sha256": null,
+    "device": "cpu",
+    "validation_macro_f1": {
+      "single": 0.6332592227151803
+    },
+    "evaluation_view": "single",
+    "chosen_validation_macro_f1": 0.6332592227151803
+  }
+}
